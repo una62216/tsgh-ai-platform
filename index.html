@@ -330,8 +330,21 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 .btn.danger-solid{background:#C93E26;color:#fff}
 
 /* 管理員登入（正式版） */
-.admin-login{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.admin-login input{padding:9px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font:inherit}
+.admin-login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:0 1 auto;min-width:0}
+.admin-login input{padding:9px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font:inherit;min-width:0;box-sizing:border-box}
+.admin-login input[type=email]{flex:1 1 170px;width:170px;max-width:210px}
+.admin-login input[type=password]{flex:1 1 130px;width:130px;max-width:160px}
+.admin-login .admin-toggle{flex:0 0 auto}
+@media (max-width:860px){
+  .admin-login{flex:1 1 100%}
+  .admin-login input[type=email]{flex:1 1 160px;max-width:230px}
+  .admin-login input[type=password]{flex:1 1 120px;max-width:180px}
+}
+@media (max-width:520px){
+  .admin-login{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);width:100%}
+  .admin-login input[type=email],.admin-login input[type=password]{width:100%;max-width:none}
+  .admin-login .admin-toggle{grid-column:1/-1;justify-self:start}
+}
 .admin-private{flex:1 1 100%;margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
 .admin-bar.is-admin{background:var(--btn-solid);border:1.5px solid var(--btn-solid);color:#fff}
 .admin-bar.is-admin .txt{color:#E6E7FA}
@@ -356,7 +369,7 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 /* 管理員模式 */
 .admin-bar{margin-top:18px;background:var(--surface);border:1.5px dashed var(--indigo);border-radius:22px;
   padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;box-shadow:var(--shadow-sm)}
-.admin-bar .txt{flex:1;min-width:240px;font-size:.9rem;color:var(--muted)}
+.admin-bar .txt{flex:1 1 280px;min-width:min(240px,100%);font-size:.9rem;color:var(--muted)}
 .admin-bar .txt strong{color:var(--indigo-deep)}
 .admin-toggle{border:1.5px solid var(--indigo);background:var(--surface);color:var(--indigo-deep);
   border-radius:999px;padding:10px 20px;font-weight:900;cursor:pointer;min-height:44px}
