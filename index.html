@@ -383,6 +383,10 @@ section{margin:0 0 72px;scroll-margin-top:84px}
   padding:1px 11px;font-size:.85rem;font-weight:900;margin-left:8px;vertical-align:2px}
 .admin-bar.is-admin .admin-toggle{background:#fff;color:var(--indigo-deep);border-color:#fff}
 .admin-private h3{margin:10px 0 8px}
+.private-summary{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.private-summary h3{flex:1 1 220px;min-width:0}
+.admin-bar.is-admin .private-summary h3{color:#fff}
+.private-view-btn{flex:0 0 auto;min-height:44px;padding:8px 22px;font-weight:900}
 .private-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--surface)}
 .private-item pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:6px 0}
 .private-item .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
@@ -594,10 +598,16 @@ main.home-main{padding-top:44px}
     <button type="button" class="admin-toggle" id="adminSetPasswordBtn" hidden>設定管理員密碼</button>
     <button type="button" class="admin-toggle" id="adminLogout" hidden>登出管理員</button>
     <div class="admin-private" id="adminPrivate" hidden>
-      <h3 id="privateLecturerHeading">講師報名清單（僅管理員可見）<span class="admin-count" id="privateLecturerCount">載入中</span></h3>
-      <div id="privateLecturerList"><p class="note">載入中…</p></div>
-      <h3 id="privateRequirementHeading">提需求詳細清單（僅管理員可見）<span class="admin-count" id="privateRequirementCount">載入中</span></h3>
-      <div id="privateRequirementList"><p class="note">載入中…</p></div>
+      <div class="private-summary">
+        <h3 id="privateLecturerHeading">講師報名清單（僅管理員可見）<span class="admin-count" id="privateLecturerCount">載入中</span></h3>
+        <button type="button" class="abtn private-view-btn" data-private-toggle="privateLecturerList" aria-expanded="false" aria-controls="privateLecturerList">查看</button>
+      </div>
+      <div id="privateLecturerList" hidden><p class="note">載入中…</p></div>
+      <div class="private-summary">
+        <h3 id="privateRequirementHeading">提需求詳細清單（僅管理員可見）<span class="admin-count" id="privateRequirementCount">載入中</span></h3>
+        <button type="button" class="abtn private-view-btn" data-private-toggle="privateRequirementList" aria-expanded="false" aria-controls="privateRequirementList">查看</button>
+      </div>
+      <div id="privateRequirementList" hidden><p class="note">載入中…</p></div>
     </div>
   </div>
 </div>
@@ -1421,6 +1431,7 @@ function setAdminUI(){
   document.getElementById("libraryAdminBar").hidden = !adminMode;
   var pwSet = false;
   try { pwSet = currentUser && localStorage.getItem("tsgh-admin-pw-set") === currentUser.email; } catch(e){}
+  if (!adminMode) collapsePrivateLists();
   if (adminMode && currentUser){
     bar.classList.add("is-admin");
     title.textContent = "管理員模式";
@@ -1457,20 +1468,30 @@ async function refreshAdminState(session){
   if (!adminMode) contentAdminLoaded = false;
   if (adminMode) loadPrivateLists();
 }
+function collapsePrivateLists(){
+  ["privateLecturerList","privateRequirementList"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.hidden = true;
+  });
+  document.querySelectorAll("[data-private-toggle]").forEach(function(btn){
+    btn.textContent = "查看";
+    btn.setAttribute("aria-expanded", "false");
+  });
+}
 async function loadPrivateLists(){
   if (!sb || !adminMode) return;
   var lec = await sb.from("lecturer_applications").select("*").order("created_at", {ascending:false});
   var req = await sb.from("requirement_details").select("*").order("created_at", {ascending:false});
   var lecEl = document.getElementById("privateLecturerList");
   var reqEl = document.getElementById("privateRequirementList");
-  var lecCount = lec.error ? "載入失敗" : lec.data.length + " 筆";
-  var reqCount = req.error ? "載入失敗" : req.data.length + " 筆";
+  var lecCount = lec.error ? "載入失敗" : "共 " + lec.data.length + " 封通知";
+  var reqCount = req.error ? "載入失敗" : "共 " + req.data.length + " 封通知";
   document.getElementById("privateLecturerCount").textContent = lecCount;
   document.getElementById("privateRequirementCount").textContent = reqCount;
   document.getElementById("quickLecturerCount").textContent = lec.error ? "" : "（" + lec.data.length + "）";
   document.getElementById("quickRequirementCount").textContent = req.error ? "" : "（" + req.data.length + "）";
   if (lec.error) lecEl.innerHTML = '<p class="note">載入失敗：'+esc(lec.error.message)+'</p>';
-  else if (!lec.data.length) lecEl.innerHTML = '<p class="note">目前 0 筆講師報名。有人送出講師徵招表單後，會出現在這裡（訪客看不到）。</p>';
+  else if (!lec.data.length) lecEl.innerHTML = '<p class="note">目前共 0 封通知。有人送出講師徵招表單後，會出現在這裡（訪客看不到）。</p>';
   else lecEl.innerHTML = lec.data.map(function(a){
     var opts = ["待本中心審核","已核准","列候補","不採用"].map(function(o){
       return '<option'+(a.review_status===o?" selected":"")+'>'+o+'</option>';}).join("");
@@ -1484,7 +1505,7 @@ async function loadPrivateLists(){
       + '<button type="button" class="abtn danger" data-private-delete="lecturer_applications:'+esc(a.id)+'">刪除</button></div></div>';
   }).join("");
   if (req.error) reqEl.innerHTML = '<p class="note">載入失敗：'+esc(req.error.message)+'</p>';
-  else if (!req.data.length) reqEl.innerHTML = '<p class="note">目前 0 筆提需求詳細內容。有人送出需求後，完整內容會出現在這裡（訪客只看得到公開摘要）。</p>';
+  else if (!req.data.length) reqEl.innerHTML = '<p class="note">目前共 0 封通知。有人送出需求後，完整內容會出現在這裡（訪客只看得到公開摘要）。</p>';
   else reqEl.innerHTML = req.data.map(function(a){
     var opts = ["待處理","處理中","已完成"].map(function(o){
       return '<option'+(a.handling_status===o?" selected":"")+'>'+o+'</option>';}).join("");
@@ -1504,6 +1525,15 @@ document.getElementById("adminPrivate").addEventListener("change", async functio
   if (r.error) alert("狀態更新失敗：" + r.error.message);
 });
 document.getElementById("adminPrivate").addEventListener("click", async function(ev){
+  var toggle = ev.target.closest("[data-private-toggle]");
+  if (toggle){
+    var list = document.getElementById(toggle.getAttribute("data-private-toggle"));
+    if (!list) return;
+    list.hidden = !list.hidden;
+    toggle.textContent = list.hidden ? "查看" : "收合";
+    toggle.setAttribute("aria-expanded", list.hidden ? "false" : "true");
+    return;
+  }
   var btn = ev.target.closest("[data-private-delete]"); if(!btn || !sb) return;
   if (!confirm("確定要刪除這筆私密資料嗎？刪除後無法復原。")) return;
   var parts = btn.getAttribute("data-private-delete").split(":");
