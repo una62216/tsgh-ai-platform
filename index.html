@@ -331,24 +331,38 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 
 /* 管理員登入（正式版） */
 .admin-login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:0 1 auto;min-width:0}
-.admin-login input{padding:9px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font:inherit;min-width:0;box-sizing:border-box}
+.admin-login input{padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);caret-color:var(--indigo);font:inherit;min-width:0;box-sizing:border-box}
+.admin-login input::placeholder{color:var(--muted);opacity:1}
+.admin-login input:focus{outline:2.5px solid var(--indigo);outline-offset:1px;border-color:var(--indigo)}
 .admin-login input[type=email]{flex:1 1 170px;width:170px;max-width:210px}
-.admin-login input[type=password]{flex:1 1 130px;width:130px;max-width:160px}
+.admin-login .pw-wrap{position:relative;flex:1 1 130px;width:130px;max-width:160px;min-width:0}
+.admin-login #adminPassword{width:100%;padding-right:40px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;border:0;border-radius:9px;
+  background:transparent;color:var(--muted);cursor:pointer;padding:0}
+.pw-eye:hover{color:var(--indigo-deep);background:var(--accent-soft)}
+.pw-eye:focus-visible{outline:2.5px solid var(--indigo);outline-offset:1px}
+.pw-eye svg{width:20px;height:20px;flex:none}
+.pw-eye .eye-off{display:none}
+.pw-eye[aria-pressed="true"] .eye-open{display:none}
+.pw-eye[aria-pressed="true"] .eye-off{display:block}
 .admin-login .admin-toggle{flex:0 0 auto}
 @media (max-width:860px){
   .admin-login{flex:1 1 100%}
   .admin-login input[type=email]{flex:1 1 160px;max-width:230px}
-  .admin-login input[type=password]{flex:1 1 120px;max-width:180px}
+  .admin-login .pw-wrap{flex:1 1 120px;max-width:180px}
 }
 @media (max-width:520px){
   #adminBar{padding:12px 14px;border-radius:18px}
   .admin-login{display:grid;grid-template-columns:minmax(0,159px) minmax(0,159px);
     width:fit-content;max-width:100%;justify-content:start}
-  .admin-login input{padding:8px 10px;font-size:.92rem}
-  .admin-login input[type=email],.admin-login input[type=password]{width:100%;max-width:none}
+  .admin-login input{padding:8px 10px;font-size:16px}
+  .admin-login input[type=email]{width:100%;max-width:none}
+  .admin-login .pw-wrap{width:100%;max-width:none}
+  .admin-login #adminPassword{padding-right:40px}
   .admin-login .admin-toggle{grid-column:1/-1;justify-self:start;padding:8px 18px;min-height:40px}
 }
-.admin-private{flex:1 1 100%;margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.admin-private{flex:1 1 100%;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .admin-bar.is-admin{background:var(--btn-solid);border:1.5px solid var(--btn-solid);color:#fff}
 .admin-bar.is-admin .txt{color:#E6E7FA}
 .admin-bar.is-admin .txt strong{color:#fff;font-size:1.02rem}
@@ -361,14 +375,14 @@ section{margin:0 0 72px;scroll-margin-top:84px}
   padding:1px 11px;font-size:.85rem;font-weight:900;margin-left:8px;vertical-align:2px}
 .admin-bar.is-admin .admin-toggle{background:#fff;color:var(--indigo-deep);border-color:#fff}
 .admin-private h3{margin:10px 0 8px}
-.private-item{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--surface)}
+.private-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--surface)}
 .private-item pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:6px 0}
 .private-item .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.private-item select{padding:7px 10px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font:inherit}
+.private-item select{padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit}
 .setpw-backdrop{position:fixed;inset:0;background:rgba(10,14,30,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:18px}
 .setpw-backdrop[hidden]{display:none}
 .setpw-card{background:var(--surface);color:inherit;border-radius:20px;padding:24px;max-width:420px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.25)}
-.setpw-card input{width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid var(--border);border-radius:12px;margin:8px 0;background:var(--surface);color:inherit;font:inherit}
+.setpw-card input{width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;margin:8px 0;background:var(--surface);color:inherit;font:inherit}
 /* 管理員模式 */
 .admin-bar{margin-top:18px;background:var(--surface);border:1.5px dashed var(--indigo);border-radius:22px;
   padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;box-shadow:var(--shadow-sm)}
@@ -554,7 +568,13 @@ main.home-main{padding-top:44px}
     <div class="txt"><strong id="adminBarTitle">管理員登入</strong>：<span id="adminStatus">未登入。一般訪客可瀏覽與送出表單；資料儲存於中心資料庫，LINE ID 與需求詳細內容僅管理員可見。</span></div>
     <form class="admin-login" id="adminLoginForm">
       <input type="email" id="adminEmail" placeholder="管理員信箱" autocomplete="username" required>
-      <input type="password" id="adminPassword" placeholder="管理員密碼" autocomplete="current-password" required>
+      <span class="pw-wrap">
+        <input type="password" id="adminPassword" placeholder="管理員密碼" autocomplete="current-password" required>
+        <button type="button" class="pw-eye" id="adminPwToggle" aria-label="顯示密碼" aria-pressed="false" title="顯示／隱藏密碼">
+          <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.5 9.5 0 0 1 12 4c6.5 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/></svg>
+        </button>
+      </span>
       <button type="submit" class="admin-toggle">管理員登入</button>
     </form>
     <div class="admin-quick" id="adminQuickLinks" hidden>
@@ -1462,6 +1482,14 @@ document.getElementById("adminSetPasswordBtn").addEventListener("click", functio
   document.getElementById("setPasswordModal").hidden = false;
   document.getElementById("newPassword").focus();
 });
+document.getElementById("adminPwToggle").addEventListener("click", function(){
+  var pw = document.getElementById("adminPassword");
+  var show = pw.type === "password";
+  pw.type = show ? "text" : "password";
+  this.setAttribute("aria-pressed", show ? "true" : "false");
+  this.setAttribute("aria-label", show ? "隱藏密碼" : "顯示密碼");
+  pw.focus();
+});
 document.getElementById("adminLoginForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
   if (!sb){ alert("資料庫連線未載入，請重新整理頁面。"); return; }
@@ -1469,7 +1497,11 @@ document.getElementById("adminLoginForm").addEventListener("submit", async funct
   var password = document.getElementById("adminPassword").value;
   var r = await sb.auth.signInWithPassword({email: email, password: password});
   if (r.error){ alert("管理員登入失敗：" + r.error.message); return; }
-  document.getElementById("adminPassword").value = "";
+  var pwField = document.getElementById("adminPassword");
+  pwField.value = ""; pwField.type = "password";
+  var pwToggle = document.getElementById("adminPwToggle");
+  pwToggle.setAttribute("aria-pressed", "false");
+  pwToggle.setAttribute("aria-label", "顯示密碼");
   await refreshAdminState(r.data.session);
   await loadPostsFromDb();
   if (!adminMode) alert("此帳號不是管理員，無法使用管理功能。");
