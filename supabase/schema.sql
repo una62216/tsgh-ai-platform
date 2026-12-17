@@ -186,3 +186,12 @@ create policy "public insert requirement details" on public.requirement_details
   for insert to anon, authenticated with check (handling_status = '待處理');
 create policy "admins manage requirement details" on public.requirement_details
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Data API 權限（RLS 仍會逐列控管；私密表只給 anon 新增、不給讀取）
+grant usage on schema public to anon, authenticated;
+grant select on public.announcements, public.sessions, public.articles to anon, authenticated;
+grant select, insert on public.discussion_posts, public.discussion_replies to anon, authenticated;
+grant insert on public.lecturer_applications, public.requirement_details to anon, authenticated;
+grant select, insert, update, delete on public.admins, public.announcements, public.sessions,
+  public.articles, public.discussion_posts, public.discussion_replies,
+  public.lecturer_applications, public.requirement_details to authenticated;
