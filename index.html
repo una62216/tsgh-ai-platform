@@ -419,6 +419,34 @@ main.home-main{padding-top:44px}
 #recruitPreselect{margin:0 0 16px;font-weight:700;color:#FFB4A3}
 #recruitPreselect[hidden]{display:none}
 
+/* ---------- 浮動「Top」按鍵：六個頁面共用，捲動超過 400px 淡入 ----------
+   固定右下角，z-index 40 低於刪除確認 modal（60），不遮擋彈窗；
+   bottom 計入 safe-area 與底部系統列，避免被手機底欄蓋住。 */
+.top-btn{position:fixed;z-index:40;
+  right:max(20px,env(safe-area-inset-right,0px));
+  bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  min-width:56px;min-height:56px;padding:8px 14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:1.5px solid rgba(154,156,224,.65);border-radius:18px;cursor:pointer;
+  background:#171C2B;color:#fff;font-weight:900;font-size:.82rem;letter-spacing:.04em;line-height:1.15;
+  box-shadow:0 10px 26px rgba(23,28,43,.28);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);
+  transition:opacity .25s ease,transform .25s ease,visibility .25s,background-color .18s ease;
+  -webkit-tap-highlight-color:transparent}
+.top-btn.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.top-btn .top-arrow{color:#FF8A70;font-size:1.05rem;line-height:1;font-weight:900}
+.top-btn:hover{background:#4447A8}
+.top-btn:active{transform:translateY(1px)}
+.top-btn:focus-visible{outline:2.5px solid #0E7490;outline-offset:3px}
+@media (max-width:680px){
+  .top-btn{right:max(16px,env(safe-area-inset-right,0px));
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (prefers-reduced-motion:reduce){
+  .top-btn{transition:none;transform:none}
+  .top-btn:active{transform:none}
+}
+
 @media (max-width:680px){
   .grid2{grid-template-columns:1fr}
   .article{grid-template-columns:1fr;gap:6px}
@@ -939,6 +967,12 @@ main.home-main{padding-top:44px}
 </div>
 
 </div>
+
+<!-- 浮動「Top」按鍵：置於六個 .page 之外，所有頁面共用同一顆 -->
+<button type="button" class="top-btn" id="topBtn" aria-label="回到頂部菜單" tabindex="-1">
+  <span class="top-arrow" aria-hidden="true">↑</span>
+  <span aria-hidden="true">Top</span>
+</button>
 
 <script>
 "use strict";
@@ -1805,6 +1839,90 @@ document.querySelectorAll("[data-discuss-cat]").forEach(function(btn){
     }, 550);
   });
 });
+</script>
+<script>
+"use strict";
+/* ---------- 浮動「Top」按鍵：六個頁面共用 ----------
+   向下捲動超過 400px 淡入，回到頂部附近自動隱藏；
+   切換頁面後依目前捲動位置重新判斷。點擊平滑捲回頂部菜單，
+   prefers-reduced-motion 時直接跳回；捲回後焦點移至主選單目前頁面。 */
+(function(){
+  var btn = document.getElementById("topBtn");
+  if (!btn) return;
+  var SHOW_AFTER = 400;
+  var ticking = false;
+
+  function scrollYNow(){
+    return window.pageYOffset || document.documentElement.scrollTop || 0;
+  }
+  function update(){
+    ticking = false;
+    var show = scrollYNow() > SHOW_AFTER;
+    btn.classList.toggle("show", show);
+    /* 隱藏時移出鍵盤焦點順序，顯示時恢復 */
+    if (show) btn.removeAttribute("tabindex");
+    else btn.setAttribute("tabindex", "-1");
+  }
+  function requestUpdate(){
+    if (ticking) return;
+    ticking = true;
+    if (window.requestAnimationFrame) requestAnimationFrame(update);
+    else update();
+  }
+  window.addEventListener("scroll", requestUpdate, {passive: true});
+  window.addEventListener("resize", requestUpdate);
+  window.addEventListener("pageshow", requestUpdate);
+  /* 切換頁面（.page 的 hidden 改變）後，依新頁面捲動位置正確顯示／隱藏 */
+  if ("MutationObserver" in window){
+    var pages = document.querySelectorAll(".page");
+    var mo = new MutationObserver(requestUpdate);
+    for (var i = 0; i < pages.length; i++){
+      mo.observe(pages[i], {attributes: true, attributeFilter: ["hidden"]});
+    }
+  }
+  update();
+
+  function focusCurrentMenu(){
+    var link = document.querySelector("nav.top a.active") ||
+               document.querySelector("nav.top a");
+    if (link) link.focus({preventScroll: true});
+  }
+  btn.addEventListener("click", function(){
+    var reduce = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || scrollYNow() <= 2){
+      window.scrollTo(0, 0);
+      update();
+      focusCurrentMenu();
+      return;
+    }
+    window.scrollTo({top: 0, behavior: "smooth"});
+    /* 捲回頂部後再移焦點（preventScroll，不造成畫面跳動）；
+       scrollend 不支援時以輪詢與逾時兜底，只執行一次 */
+    var done = false;
+    function finish(){
+      if (done) return;
+      done = true;
+      window.removeEventListener("scrollend", finish);
+      update();
+      focusCurrentMenu();
+    }
+    if ("onscrollend" in window) window.addEventListener("scrollend", finish);
+    var started = Date.now();
+    (function poll(){
+      if (done) return;
+      if (scrollYNow() <= 2){ finish(); return; }
+      if (Date.now() - started > 1600){
+        /* 使用者中途自行捲動時不搶焦點，僅更新按鍵顯示狀態 */
+        done = true;
+        window.removeEventListener("scrollend", finish);
+        update();
+        return;
+      }
+      setTimeout(poll, 80);
+    })();
+  });
+})();
 </script>
 </body>
 </html>
