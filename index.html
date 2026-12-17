@@ -251,7 +251,7 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 .result h3{margin:0 0 8px}
 .result pre{white-space:pre-wrap;font-family:inherit;margin:0 0 14px;font-size:.94rem}
 
-/* 文章庫 */
+/* 歷年AI文章庫 */
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .tools input[type=search]{flex:1;min-width:220px;border:1.5px solid var(--line);border-radius:999px;
   background:var(--surface);color:var(--ink);padding:11px 20px}
@@ -363,6 +363,18 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 .admin-toggle[aria-pressed="true"]{background:var(--btn-solid);color:#fff;border-color:transparent}
 .admin-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .admin-actions .lbl{font-size:.8rem;font-weight:900;color:var(--alert)}
+.admin-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.admin-toolbar[hidden]{display:none}
+.admin-toolbar .lbl{font-size:.8rem;font-weight:900;color:var(--alert)}
+.admin-edit-card{max-width:660px;max-height:calc(100vh - 36px);overflow-y:auto;box-sizing:border-box}
+.admin-edit-card h3{margin:0 0 6px}
+.admin-edit-card .grid2{gap:12px}
+.admin-edit-card .field{display:grid;gap:6px;min-width:0}
+.admin-edit-card .field.full{grid-column:1/-1}
+.admin-edit-card textarea{min-height:76px}
+.admin-edit-card .field input{margin:0}
+.admin-edit-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
+.session li .admin-actions{margin:6px 0 2px}
 .abtn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
   padding:7px 15px;font-weight:700;cursor:pointer;min-height:38px;font-size:.88rem}
 .abtn:hover{border-color:var(--indigo);color:var(--indigo-deep)}
@@ -515,7 +527,7 @@ main.home-main{padding-top:44px}
       <a href="#announcements" data-page-link="announcements">最新公告</a>
       <a href="#journal-club" data-page-link="journal-club">AI 讀書會</a>
       <a href="#lecturer" data-page-link="lecturer">講師徵招</a>
-      <a href="#library" data-page-link="library">歷年文章庫</a>
+      <a href="#library" data-page-link="library">歷年AI文章庫</a>
       <a href="#discussion" data-page-link="discussion">雙向交流討論區</a>
     </nav>
   </div>
@@ -533,7 +545,7 @@ main.home-main{padding-top:44px}
       <button type="button" data-admin-goto="lecturer-list">講師報名清單<span id="quickLecturerCount"></span></button>
       <button type="button" data-admin-goto="requirement-list">提需求詳細清單<span id="quickRequirementCount"></span></button>
       <button type="button" data-admin-goto="discussion">討論管理</button>
-      <button type="button" data-admin-goto="library">文章管理</button>
+      <button type="button" data-admin-goto="library">歷年AI文章庫管理</button>
     </div>
     <button type="button" class="admin-toggle" id="adminSetPasswordBtn" hidden>設定管理員密碼</button>
     <button type="button" class="admin-toggle" id="adminLogout" hidden>登出管理員</button>
@@ -781,7 +793,7 @@ main.home-main{padding-top:44px}
       </a>
       <a class="entry-row" href="#library">
         <span class="entry-no">04</span>
-        <div class="row-main"><h3>歷年文章庫</h3>
+        <div class="row-main"><h3>歷年AI文章庫</h3>
           <p>113–116 年共 45 篇導讀與候選文章，可依年度、標題、講師與期刊搜尋。</p></div>
         <span class="row-arrow" aria-hidden="true">→</span>
       </a>
@@ -833,6 +845,10 @@ main.home-main{padding-top:44px}
   <section id="sessions">
     <div class="sec-head"><h2>AI 讀書會場次</h2><span class="sub">115 年 11 月 – 116 年 12 月 · 每月擇一週五 12:00–13:00</span></div>
     <div class="rule"></div>
+    <div class="admin-toolbar" id="sessionAdminBar" hidden><span class="lbl">管理員控制：</span>
+      <button type="button" class="abtn" id="addSessionBtn">＋新增場次</button>
+      <span class="note">每張場次卡的講師／缺講師列可編輯或刪除；同日缺第二位講師請用「新增場次」在同一天新增一筆「徵招中」。</span>
+      <span class="note" id="sessionAdminStatus" aria-live="polite"></span></div>
     <div class="sessions" id="sessionList"></div>
   </section>
 </main>
@@ -875,7 +891,7 @@ main.home-main{padding-top:44px}
           <select id="rBackup"></select>
           <span class="hint">希望場次額滿或時間需調整時，中心將依候補場次聯繫。</span></div>
         <div class="field full"><label for="rPaper">自訂文章題名（高級期刊）</label>
-          <input id="rPaper" placeholder="尚未決定可留空先列候補，或自歷年文章庫「候選文章」挑選">
+          <input id="rPaper" placeholder="尚未決定可留空先列候補，或自歷年AI文章庫「候選文章」挑選">
           <span class="hint">自訂文章經本中心審核後即可分享。</span></div>
         <div class="field"><label for="rJournal">期刊名稱</label>
           <input id="rJournal" placeholder="例：Nature Medicine"></div>
@@ -896,21 +912,25 @@ main.home-main{padding-top:44px}
 
 <div class="page" id="page-library" data-page="library" hidden>
 <main class="wrap page-main">
-  <!-- ===== 歷年文章庫 ===== -->
+  <!-- ===== 歷年AI文章庫 ===== -->
   <section id="librarySection">
-    <div class="sec-head"><h2>歷年文章庫</h2><span class="sub">依年度新到舊排列，預設先顯示 116、115 年；可搜尋標題、講師與期刊</span></div>
+    <div class="sec-head"><h2>歷年AI文章庫</h2><span class="sub">依年度新到舊排列，預設先顯示 116、115 年；可搜尋標題、講師與期刊</span></div>
     <div class="rule"></div>
     <div class="tools">
       <input type="search" id="libSearch" placeholder="搜尋文章標題、講師、期刊…" aria-label="搜尋文章">
       <div id="yearChips" role="group" aria-label="依年度篩選"></div>
     </div>
+    <div class="admin-toolbar" id="libraryAdminBar" hidden><span class="lbl">管理員控制：</span>
+      <button type="button" class="abtn" id="addArticleBtn">＋新增文章</button>
+      <span class="note">每篇文章可編輯、隱藏／恢復或刪除，變更會寫回中心資料庫。</span>
+      <span class="note" id="libraryAdminStatus" aria-live="polite"></span></div>
     <p class="count" id="libCount"></p>
     <div class="articles" id="articleList"></div>
     <div class="more-wrap" id="libMoreWrap">
       <button type="button" class="btn ghost more-btn" id="libMoreBtn" aria-expanded="false" aria-controls="articleList">顯示更多文章</button>
     </div>
     <p class="note" style="margin-top:14px">資料來源：數位醫療中心讀書會文章清單試算表（113–116 年）。
-      「候選文章」為清單中尚無講師之文章，歡迎於講師徵招表單認領導讀。管理員登入後可隱藏或刪除文章，變更會寫回中心資料庫。</p>
+      「候選文章」為清單中尚無講師之文章，歡迎於講師徵招表單認領導讀。管理員登入後可新增、編輯、隱藏或刪除文章，變更會寫回中心資料庫，訪客看到的內容一致。</p>
   </section>
 </main>
 </div>
@@ -1019,6 +1039,93 @@ main.home-main{padding-top:44px}
   </form>
 </div>
 
+
+<!-- 管理員：場次新增／編輯 -->
+<div class="setpw-backdrop" id="sessionEditModal" hidden>
+  <form class="setpw-card admin-edit-card" id="sessionEditForm">
+    <h3 id="seHeading">編輯場次</h3>
+    <p class="note">儲存後寫回中心資料庫，訪客看到的場次、缺講師統計與徵招選項會同步更新。</p>
+    <input type="hidden" id="seId">
+    <div class="grid2">
+      <div class="field"><label for="seDate">日期 <span class="req">*</span></label>
+        <input type="date" id="seDate" required></div>
+      <div class="field"><label for="seVenue">地點（演講廳） <span class="req">*</span></label>
+        <input id="seVenue" required list="venueList" placeholder="例：第二演講廳">
+        <datalist id="venueList"><option value="第二演講廳"></option><option value="第三演講廳"></option></datalist></div>
+      <div class="field"><label for="seStart">開始時間 <span class="req">*</span></label>
+        <input type="time" id="seStart" required value="12:00"></div>
+      <div class="field"><label for="seEnd">結束時間 <span class="req">*</span></label>
+        <input type="time" id="seEnd" required value="13:00"></div>
+      <div class="field"><label for="seStatus">狀態 <span class="req">*</span></label>
+        <select id="seStatus" required>
+          <option value="confirmed">已確認（已有講師）</option>
+          <option value="missing">徵招中（缺講師）</option>
+        </select>
+        <span class="hint">同日缺第二位講師時，另新增一筆同日期「徵招中」即可。</span></div>
+      <div class="field"><label for="seVisible">顯示狀態</label>
+        <select id="seVisible">
+          <option value="visible">顯示</option>
+          <option value="hidden">隱藏（訪客看不到）</option>
+        </select></div>
+      <div class="field"><label for="seLecturer">講師姓名</label>
+        <input id="seLecturer" maxlength="100" placeholder="例：吳邦漢工程師">
+        <span class="hint">狀態為「已確認」時必填。</span></div>
+      <div class="field"><label for="seUnit">講師單位／職稱</label>
+        <input id="seUnit" maxlength="100" placeholder="例：數位醫療中心"></div>
+      <div class="field full"><label for="sePaper">文章標題</label>
+        <textarea id="sePaper" maxlength="500" placeholder="尚未決定可留空，頁面會顯示「文章待訂」"></textarea></div>
+      <div class="field full"><label for="seUrl">文章連結或 DOI</label>
+        <input id="seUrl" placeholder="https://… 或 10.xxxx/…"></div>
+    </div>
+    <p class="note" id="seMsg" aria-live="polite"></p>
+    <div class="admin-edit-actions">
+      <button type="button" class="btn ghost" id="seCancel">取消</button>
+      <button type="submit" class="btn coral" id="seSubmit">儲存場次</button>
+    </div>
+  </form>
+</div>
+
+<!-- 管理員：歷年AI文章新增／編輯 -->
+<div class="setpw-backdrop" id="articleEditModal" hidden>
+  <form class="setpw-card admin-edit-card" id="articleEditForm">
+    <h3 id="aeHeading">編輯文章</h3>
+    <p class="note">儲存後寫回中心資料庫，依年度、日期新到舊排列；預設顯示 116、115 年，較早年度與候選文章在「顯示更多文章」展開。</p>
+    <input type="hidden" id="aeId">
+    <div class="grid2">
+      <div class="field"><label for="aeYear">年度（民國） <span class="req">*</span></label>
+        <input type="number" id="aeYear" required min="100" max="200" step="1" placeholder="例：116"></div>
+      <div class="field"><label for="aeDate">日期</label>
+        <input type="date" id="aeDate">
+        <span class="hint">候選文章可留空。</span></div>
+      <div class="field full"><label for="aePaperTitle">文章標題 <span class="req">*</span></label>
+        <textarea id="aePaperTitle" required maxlength="1000"></textarea></div>
+      <div class="field"><label for="aeJournal">期刊</label>
+        <input id="aeJournal" maxlength="200" placeholder="例：Nature Medicine"></div>
+      <div class="field"><label for="aeCandidate">類型</label>
+        <select id="aeCandidate">
+          <option value="normal">一般文章（已有講師）</option>
+          <option value="candidate">候選文章（待認領）</option>
+        </select></div>
+      <div class="field"><label for="aeLecturer">講師姓名</label>
+        <input id="aeLecturer" maxlength="100" placeholder="例：陳柏瑝醫師"></div>
+      <div class="field"><label for="aeUnit">講師單位</label>
+        <input id="aeUnit" maxlength="100" placeholder="例：血液腫瘤科"></div>
+      <div class="field full"><label for="aeUrl">文章連結或 DOI</label>
+        <input id="aeUrl" placeholder="https://… 或 10.xxxx/…"></div>
+      <div class="field"><label for="aeVisible">顯示狀態</label>
+        <select id="aeVisible">
+          <option value="visible">顯示</option>
+          <option value="hidden">隱藏（訪客看不到）</option>
+        </select></div>
+    </div>
+    <p class="note" id="aeMsg" aria-live="polite"></p>
+    <div class="admin-edit-actions">
+      <button type="button" class="btn ghost" id="aeCancel">取消</button>
+      <button type="submit" class="btn coral" id="aeSubmit">儲存文章</button>
+    </div>
+  </form>
+</div>
+
 <!-- 浮動「Top」按鍵：置於六個 .page 之外，所有頁面共用同一顆 -->
 <button type="button" class="top-btn" id="topBtn" aria-label="回到頂部菜單" tabindex="-1">
   <span class="top-arrow" aria-hidden="true">↑</span>
@@ -1038,7 +1145,7 @@ main.home-main{padding-top:44px}
     "announcements":"最新公告｜三軍總醫院人工智慧環境建置平台",
     "journal-club":"AI 讀書會｜三軍總醫院人工智慧環境建置平台",
     "lecturer":"講師徵招｜三軍總醫院人工智慧環境建置平台",
-    "library":"歷年文章庫｜三軍總醫院人工智慧環境建置平台",
+    "library":"歷年AI文章庫｜三軍總醫院人工智慧環境建置平台",
     "discussion":"雙向交流討論區｜三軍總醫院人工智慧環境建置平台"
   };
   var PAGE_ALIASES = {"":"home","news":"announcements","sessions":"journal-club",
@@ -1163,7 +1270,9 @@ var PASSWORD_SETUP_NEEDED = /type=(invite|recovery)/.test(location.hash || "") |
 var adminMode = false;
 var currentUser = null;
 var pendingDelete = null;
-function adminActions(kind, id, hidden, postId){
+var DB_SESSIONS = null;
+var contentAdminLoaded = false;
+function adminActions(kind, id, hidden, postId, hasDb){
   if (!adminMode || kind !== "article") return "";
   var key = kind + ":" + (postId ? postId + ":" : "") + id;
   var attrs = ' data-kind="'+kind+'" data-id="'+esc(id)+'"' + (postId ? ' data-post="'+esc(postId)+'"' : '');
@@ -1173,6 +1282,7 @@ function adminActions(kind, id, hidden, postId){
       + '<button type="button" class="abtn" data-admin="cancel-delete"'+attrs+'>取消</button></div>';
   }
   return '<div class="admin-actions"><span class="lbl">管理員控制：</span>'
+    + (hasDb ? '<button type="button" class="abtn" data-admin="edit-article"'+attrs+'>編輯</button>' : '')
     + (hidden
         ? '<button type="button" class="abtn" data-admin="show"'+attrs+'>恢復顯示</button>'
         : '<button type="button" class="abtn" data-admin="hide"'+attrs+'>隱藏</button>')
@@ -1198,6 +1308,7 @@ async function handleAdminClick(ev){
       postId = btn.getAttribute("data-post"), act = btn.getAttribute("data-admin");
   var key = kind + ":" + (postId ? postId + ":" : "") + id;
   var item = findAdminItem(kind, id, postId);
+  if (act === "edit-article"){ if (item) openArticleEditor(item); return true; }
   if (act === "delete") pendingDelete = key;
   else if (act === "cancel-delete") pendingDelete = null;
   else if (item && (act === "hide" || act === "show")){
@@ -1227,12 +1338,14 @@ function setAdminUI(){
   var priv = document.getElementById("adminPrivate");
   var quick = document.getElementById("adminQuickLinks");
   var setpw = document.getElementById("adminSetPasswordBtn");
+  document.getElementById("sessionAdminBar").hidden = !adminMode;
+  document.getElementById("libraryAdminBar").hidden = !adminMode;
   var pwSet = false;
   try { pwSet = currentUser && localStorage.getItem("tsgh-admin-pw-set") === currentUser.email; } catch(e){}
   if (adminMode && currentUser){
     bar.classList.add("is-admin");
     title.textContent = "管理員模式";
-    status.textContent = currentUser.email + " 已登入。下方可查看講師報名與提需求詳細清單；文章庫與討論區每則內容下方有「管理員控制」可編輯／隱藏／恢復／刪除。";
+    status.textContent = currentUser.email + " 已登入。下方可查看講師報名與提需求詳細清單；歷年AIAI 讀書會場次、歷年AI文章庫與討論區每則內容下方有「管理員控制」可編輯／隱藏／恢復／刪除，場次與文章也可新增。";
     form.hidden = true; logout.hidden = false; priv.hidden = false; quick.hidden = false;
     setpw.hidden = false;
     setpw.textContent = pwSet ? "變更管理員密碼" : "設定管理員密碼（若尚未設定）";
@@ -1260,6 +1373,9 @@ async function refreshAdminState(session){
   setAdminUI();
   if (typeof renderArticles === "function") renderArticles();
   if (typeof renderPosts === "function") renderPosts();
+  if (DB_SESSIONS) renderDbSessions();
+  if (adminMode && !contentAdminLoaded){ contentAdminLoaded = true; loadContentFromDb(); }
+  if (!adminMode) contentAdminLoaded = false;
   if (adminMode) loadPrivateLists();
 }
 async function loadPrivateLists(){
@@ -1406,7 +1522,9 @@ async function loadContentFromDb(){
         date:d ? (parseInt(d[0],10)-1911)+"/"+parseInt(d[1],10)+"/"+parseInt(d[2],10) : "候選文章",
         journal:r.journal||"", title:r.title,
         speaker:((r.lecturer_unit?r.lecturer_unit+" ":"")+(r.lecturer_name||"待認領")),
-        url:r.article_url||"", hidden:!r.is_visible, deleted:false};
+        url:r.article_url||"", hidden:!r.is_visible, deleted:false,
+        rocYear:r.roc_year, sessionDate:r.session_date||"", lecturerName:r.lecturer_name||"",
+        lecturerUnit:r.lecturer_unit||"", isCandidate:!!r.is_candidate};
     });
     ARTICLES.sort(function(a,b){ var diff=articleDateValue(b)-articleDateValue(a); return diff!==0?diff:a.seq-b.seq; });
     renderArticles();
@@ -1418,45 +1536,236 @@ async function loadContentFromDb(){
       return '<article class="card"><span class="tag">'+esc(r.category)+'</span><h3>'+esc(r.title)+'</h3><p>'+esc(r.body)+'</p></article>';
     }).join("");
   }
-  var sq = await sb.from("sessions").select("*").eq("is_visible", true)
+  var sq = await sb.from("sessions").select("*")
     .order("session_date", {ascending:true});
   if (!sq.error && sq.data.length){
-    var groups = {}, order = [];
-    sq.data.forEach(function(r){
-      if (!groups[r.session_date]){ groups[r.session_date]=[]; order.push(r.session_date); }
-      groups[r.session_date].push(r);
-    });
-    var need = 0, missingOpts = [];
-    document.getElementById("sessionList").innerHTML = order.map(function(date){
-      var rows = groups[date], first = rows[0];
-      var d = date.split("-");
-      var roc = (parseInt(d[0],10)-1911)+"/"+parseInt(d[1],10)+"/"+parseInt(d[2],10);
-      var missing = rows.filter(function(r){ return r.needs_lecturer; }).length;
-      need += missing;
-      var venue = first.venue;
-      if (missing) missingOpts.push(roc+"（五）12:00–13:00 "+venue);
-      var badge = missing===0 ? '<span class="badge">已確認</span>' : '<span class="badge need">缺講師 · 徵招中</span>';
-      var items = rows.map(function(r){
-        if (r.needs_lecturer) return '<li><div class="paper missing">缺講師 — 文章待訂，歡迎認領導讀</div></li>';
-        var link = r.article_url ? ' <a href="'+esc(r.article_url)+'" target="_blank" rel="noopener">文章連結</a>' : '';
-        return '<li><div class="paper">'+esc(r.article_title||"文章待訂")+link+'</div>'
-          + '<div class="speaker">講師：'+esc(((r.lecturer_unit?r.lecturer_unit+" ":"")+(r.lecturer_name||"")))+'</div></li>';
-      }).join("");
-      var cta = missing ? '<div class="spacer"></div><button class="btn indigo-soft" type="button" data-session="'
-        + esc(roc+"（五）12:00–13:00 "+venue) + '">我要擔任本場講師</button>' : '';
-      return '<article class="session'+(missing?" need":"")+'"><div class="top"><div>'
-        + '<div class="date">'+esc(roc)+'（五）</div><div class="meta">12:00–13:00 · '+esc(venue)+'</div></div>'
-        + badge+'</div><ul>'+items+'</ul>'+cta+'</article>';
-    }).join("");
-    document.querySelectorAll(".need-count").forEach(function(el){ el.textContent = need; });
-    var opts = missingOpts.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'（缺講師）</option>'; }).join("");
-    var bopts = missingOpts.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'（候補）</option>'; }).join("");
-    rSession.innerHTML = '<option value="">請選擇希望場次</option>' + closedSession + opts
-      + '<option value="其他日期（備註說明）">其他日期（於備註說明）</option>';
-    rBackup.innerHTML = '<option value="">不指定候補場次</option>' + closedSession + bopts
-      + '<option value="其他日期（備註說明）">其他日期（於備註說明）</option>';
+    DB_SESSIONS = sq.data;
+    renderDbSessions();
   }
 }
+
+/* ---------- 管理員：場次渲染／新增／編輯／刪除 ---------- */
+function rocDateLabel(iso){
+  var d = String(iso).split("-");
+  return (parseInt(d[0],10)-1911)+"/"+parseInt(d[1],10)+"/"+parseInt(d[2],10);
+}
+function timeLabel(t){ return t ? String(t).slice(0,5) : ""; }
+function renderDbSessions(){
+  if (!DB_SESSIONS) return;
+  var rows = DB_SESSIONS.slice().sort(function(a,b){
+    if (a.session_date !== b.session_date) return a.session_date < b.session_date ? -1 : 1;
+    if (!!a.needs_lecturer !== !!b.needs_lecturer) return a.needs_lecturer ? 1 : -1;
+    return String(a.created_at||"") < String(b.created_at||"") ? -1 : 1;
+  });
+  var groups = {}, order = [];
+  rows.forEach(function(r){
+    if (!adminMode && !r.is_visible) return;
+    if (!groups[r.session_date]){ groups[r.session_date]=[]; order.push(r.session_date); }
+    groups[r.session_date].push(r);
+  });
+  var need = 0, missingOpts = [];
+  document.getElementById("sessionList").innerHTML = order.map(function(date){
+    var grows = groups[date], first = grows[0];
+    var roc = rocDateLabel(date);
+    var visibleRows = grows.filter(function(r){ return r.is_visible; });
+    var missing = visibleRows.filter(function(r){ return r.needs_lecturer; }).length;
+    need += missing;
+    var venue = first.venue;
+    var timeRange = timeLabel(first.start_time)+"–"+timeLabel(first.end_time);
+    if (missing) missingOpts.push(roc+"（五）"+timeRange+" "+venue);
+    var badge = missing===0 ? '<span class="badge">已確認</span>' : '<span class="badge need">缺講師 · 徵招中</span>';
+    var items = grows.map(function(r){
+      var body;
+      if (r.needs_lecturer) body = '<div class="paper missing">缺講師 — 文章待訂，歡迎認領導讀</div>';
+      else {
+        var link = r.article_url ? ' <a href="'+esc(r.article_url)+'" target="_blank" rel="noopener">文章連結</a>' : '';
+        body = '<div class="paper">'+esc(r.article_title||"文章待訂")+link+'</div>'
+          + '<div class="speaker">講師：'+esc(((r.lecturer_unit?r.lecturer_unit+" ":"")+(r.lecturer_name||"")))+'</div>';
+      }
+      if (!r.is_visible) body += ' <span class="pill hidden-pill">已隱藏（訪客看不到）</span>';
+      var ctrl = "";
+      if (adminMode){
+        if (pendingDelete === "session:"+r.id){
+          ctrl = '<div class="admin-actions"><span class="lbl">管理員：確定要刪除這一列場次？刪除後將自資料庫移除，無法復原。</span>'
+            + '<button type="button" class="abtn danger confirm" data-session-confirm-delete="'+esc(r.id)+'">確認刪除</button>'
+            + '<button type="button" class="abtn" data-session-cancel-delete="1">取消</button></div>';
+        } else {
+          ctrl = '<div class="admin-actions"><span class="lbl">管理員控制：</span>'
+            + '<button type="button" class="abtn" data-session-edit="'+esc(r.id)+'">編輯</button>'
+            + '<button type="button" class="abtn danger" data-session-delete="'+esc(r.id)+'">刪除</button></div>';
+        }
+      }
+      return '<li'+(!r.is_visible?' class="is-hidden-item"':'')+'>'+body+ctrl+'</li>';
+    }).join("");
+    var cta = missing ? '<div class="spacer"></div><button class="btn indigo-soft" type="button" data-session="'
+      + esc(roc+"（五）"+timeRange+" "+venue) + '">我要擔任本場講師</button>' : '';
+    return '<article class="session'+(missing?" need":"")+'"><div class="top"><div>'
+      + '<div class="date">'+esc(roc)+'（五）</div><div class="meta">'+esc(timeRange)+' · '+esc(venue)+'</div></div>'
+      + badge+'</div><ul>'+items+'</ul>'+cta+'</article>';
+  }).join("");
+  document.querySelectorAll(".need-count").forEach(function(el){ el.textContent = need; });
+  var opts = missingOpts.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'（缺講師）</option>'; }).join("");
+  var bopts = missingOpts.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'（候補）</option>'; }).join("");
+  rSession.innerHTML = '<option value="">請選擇希望場次</option>' + closedSession + opts
+    + '<option value="其他日期（備註說明）">其他日期（於備註說明）</option>';
+  rBackup.innerHTML = '<option value="">不指定候補場次</option>' + closedSession + bopts
+    + '<option value="其他日期（備註說明）">其他日期（於備註說明）</option>';
+}
+function normalizeUrl(v){
+  v = String(v||"").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^10\.\d{4,}\//.test(v)) return "https://doi.org/"+v;
+  return null;
+}
+function openSessionEditor(row){
+  if (!adminMode) return;
+  document.getElementById("seHeading").textContent = row ? "編輯場次" : "新增場次";
+  document.getElementById("seId").value = row ? row.id : "";
+  document.getElementById("seDate").value = row ? row.session_date : "";
+  document.getElementById("seVenue").value = row ? (row.venue||"") : "第二演講廳";
+  document.getElementById("seStart").value = row ? timeLabel(row.start_time)||"12:00" : "12:00";
+  document.getElementById("seEnd").value = row ? timeLabel(row.end_time)||"13:00" : "13:00";
+  document.getElementById("seStatus").value = row && !row.needs_lecturer ? "confirmed" : "missing";
+  document.getElementById("seVisible").value = row && !row.is_visible ? "hidden" : "visible";
+  document.getElementById("seLecturer").value = row ? (row.lecturer_name||"") : "";
+  document.getElementById("seUnit").value = row ? (row.lecturer_unit||"") : "";
+  document.getElementById("sePaper").value = row ? (row.article_title||"") : "";
+  document.getElementById("seUrl").value = row ? (row.article_url||"") : "";
+  document.getElementById("seMsg").textContent = "";
+  document.getElementById("sessionEditModal").hidden = false;
+  document.getElementById("seDate").focus();
+}
+function closeSessionEditor(){ document.getElementById("sessionEditModal").hidden = true; }
+document.getElementById("addSessionBtn").addEventListener("click", function(){ openSessionEditor(null); });
+document.getElementById("seCancel").addEventListener("click", closeSessionEditor);
+document.getElementById("sessionEditModal").addEventListener("click", function(ev){
+  if (ev.target === this) closeSessionEditor();
+});
+document.getElementById("sessionList").addEventListener("click", async function(ev){
+  var editBtn = ev.target.closest("[data-session-edit]");
+  var delBtn = ev.target.closest("[data-session-delete]");
+  var confirmBtn = ev.target.closest("[data-session-confirm-delete]");
+  var cancelBtn = ev.target.closest("[data-session-cancel-delete]");
+  if (!adminMode) return;
+  if (editBtn){
+    var row = (DB_SESSIONS||[]).filter(function(r){ return r.id===editBtn.getAttribute("data-session-edit"); })[0];
+    if (row) openSessionEditor(row);
+  } else if (delBtn){
+    pendingDelete = "session:"+delBtn.getAttribute("data-session-delete");
+    renderDbSessions();
+  } else if (cancelBtn){
+    pendingDelete = null;
+    renderDbSessions();
+  } else if (confirmBtn){
+    var id = confirmBtn.getAttribute("data-session-confirm-delete");
+    var st = document.getElementById("sessionAdminStatus");
+    st.textContent = "刪除中…";
+    var r = await sb.from("sessions").delete().eq("id", id);
+    if (r.error){ st.textContent = "刪除失敗："+r.error.message; return; }
+    pendingDelete = null;
+    await loadContentFromDb();
+    st.textContent = "場次已刪除，訪客看到的內容已同步更新。";
+  }
+});
+document.getElementById("sessionEditForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  if (!adminMode || !sb) return;
+  var msg = document.getElementById("seMsg");
+  var submit = document.getElementById("seSubmit");
+  var url = normalizeUrl(document.getElementById("seUrl").value);
+  if (url === null){ msg.textContent = "文章連結格式不正確，請填 https:// 開頭的連結或 DOI（10.xxxx/…）。"; return; }
+  var needs = document.getElementById("seStatus").value === "missing";
+  var lecturer = document.getElementById("seLecturer").value.trim();
+  if (!needs && !lecturer){ msg.textContent = "狀態為「已確認」時，講師姓名必填；若尚缺講師，請改選「徵招中（缺講師）」。"; return; }
+  var start = document.getElementById("seStart").value, end = document.getElementById("seEnd").value;
+  if (start && end && end <= start){ msg.textContent = "結束時間必須晚於開始時間。"; return; }
+  var payload = {
+    session_date: document.getElementById("seDate").value,
+    start_time: start, end_time: end,
+    venue: document.getElementById("seVenue").value.trim(),
+    lecturer_name: lecturer || null,
+    lecturer_unit: document.getElementById("seUnit").value.trim() || null,
+    article_title: document.getElementById("sePaper").value.trim() || null,
+    article_url: url || null,
+    needs_lecturer: needs,
+    is_visible: document.getElementById("seVisible").value === "visible",
+    updated_at: new Date().toISOString()
+  };
+  var id = document.getElementById("seId").value;
+  submit.disabled = true; msg.textContent = "儲存中…";
+  var r = id ? await sb.from("sessions").update(payload).eq("id", id)
+             : await sb.from("sessions").insert(payload);
+  submit.disabled = false;
+  if (r.error){ msg.textContent = "儲存失敗："+r.error.message; return; }
+  closeSessionEditor();
+  await loadContentFromDb();
+  document.getElementById("sessionAdminStatus").textContent =
+    (id ? "場次已更新" : "場次已新增")+"，訪客看到的場次、缺講師統計與徵招選項已同步更新。";
+});
+
+/* ---------- 管理員：歷年AI文章新增／編輯 ---------- */
+function openArticleEditor(item){
+  if (!adminMode) return;
+  document.getElementById("aeHeading").textContent = item ? "編輯文章" : "新增文章";
+  document.getElementById("aeId").value = item ? item.dbId : "";
+  document.getElementById("aeYear").value = item ? (item.rocYear||"") : (new Date().getFullYear()-1911);
+  document.getElementById("aeDate").value = item ? (item.sessionDate||"") : "";
+  document.getElementById("aePaperTitle").value = item ? item.title : "";
+  document.getElementById("aeJournal").value = item ? (item.journal||"") : "";
+  document.getElementById("aeCandidate").value = item && item.isCandidate ? "candidate" : "normal";
+  document.getElementById("aeLecturer").value = item ? (item.lecturerName||"") : "";
+  document.getElementById("aeUnit").value = item ? (item.lecturerUnit||"") : "";
+  document.getElementById("aeUrl").value = item ? (item.url||"") : "";
+  document.getElementById("aeVisible").value = item && item.hidden ? "hidden" : "visible";
+  document.getElementById("aeMsg").textContent = "";
+  document.getElementById("articleEditModal").hidden = false;
+  document.getElementById("aePaperTitle").focus();
+}
+function closeArticleEditor(){ document.getElementById("articleEditModal").hidden = true; }
+document.getElementById("addArticleBtn").addEventListener("click", function(){ openArticleEditor(null); });
+document.getElementById("aeCancel").addEventListener("click", closeArticleEditor);
+document.getElementById("articleEditModal").addEventListener("click", function(ev){
+  if (ev.target === this) closeArticleEditor();
+});
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape"){ closeSessionEditor(); closeArticleEditor(); }
+});
+document.getElementById("articleEditForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  if (!adminMode || !sb) return;
+  var msg = document.getElementById("aeMsg");
+  var submit = document.getElementById("aeSubmit");
+  var year = parseInt(document.getElementById("aeYear").value, 10);
+  if (!year || year < 100 || year > 200){ msg.textContent = "年度請填民國年（100–200），例：116。"; return; }
+  var url = normalizeUrl(document.getElementById("aeUrl").value);
+  if (url === null){ msg.textContent = "文章連結格式不正確，請填 https:// 開頭的連結或 DOI（10.xxxx/…）。"; return; }
+  var candidate = document.getElementById("aeCandidate").value === "candidate";
+  var payload = {
+    roc_year: year,
+    session_date: document.getElementById("aeDate").value || null,
+    journal: document.getElementById("aeJournal").value.trim() || null,
+    title: document.getElementById("aePaperTitle").value.trim(),
+    lecturer_name: document.getElementById("aeLecturer").value.trim() || null,
+    lecturer_unit: document.getElementById("aeUnit").value.trim() || null,
+    article_url: url || null,
+    is_candidate: candidate,
+    is_visible: document.getElementById("aeVisible").value === "visible",
+    updated_at: new Date().toISOString()
+  };
+  var id = document.getElementById("aeId").value;
+  submit.disabled = true; msg.textContent = "儲存中…";
+  var r = id ? await sb.from("articles").update(payload).eq("id", id)
+             : await sb.from("articles").insert(payload);
+  submit.disabled = false;
+  if (r.error){ msg.textContent = "儲存失敗："+r.error.message; return; }
+  closeArticleEditor();
+  if (candidate || (year !== 116 && year !== 115)) libExpanded = true;
+  await loadContentFromDb();
+  document.getElementById("libraryAdminStatus").textContent =
+    (id ? "文章已更新" : "文章已新增")+"，訪客看到的歷年AI文章庫已同步更新。";
+});
+
 async function initSupabase(){
   checkPasswordSetup();
   if (!sb){ setAdminUI(); return; }
@@ -1688,7 +1997,7 @@ document.getElementById("recruitForm").addEventListener("submit", async function
   result.scrollIntoView({behavior:"smooth", block:"nearest"});
 });
 
-/* ---------- 歷年文章庫（試算表 113–116 年） ---------- */
+/* ---------- 歷年AI文章庫（試算表 113–116 年） ---------- */
 var ARTICLES = [{"y": 113, "date": "113/10/25", "journal": "ScienceDirect", "title": "From microscope to micropixels A rapid review of artificial intelligence for the peripheral blood film", "speaker": "血液腫瘤科-陳柏瑝醫師", "url": "https://www.sciencedirect.com/science/article/abs/pii/S0268960X23001054"}, {"y": 113, "date": "113/10/25", "journal": "National Institutes of Health", "title": "Surveillance of Health Care-Associated Violence Using Natural Language Processing", "speaker": "護理部-李淑燕副主任", "url": "https://pubmed.ncbi.nlm.nih.gov/38973359/"}, {"y": 113, "date": "113/11/8", "journal": "National Institutes of Health", "title": "Foresight generative pretrained transformer for modelling of patient timelines using electronic health records: a retrospective modelling study", "speaker": "放射腫瘤科-沈伯鍵醫師", "url": "https://www.thelancet.com/journals/landig/article/PIIS2589-7500(24)00025-6/fulltext"}, {"y": 113, "date": "113/11/8", "journal": "Nature Medicine", "title": "Large language models encode clinical knowledge", "speaker": "胃腸科-劉芳辰醫師", "url": "https://www.nature.com/articles/s41586-023-06291-2"}, {"y": 114, "date": "114/1/3", "journal": "Nature Medicine", "title": "A foundation model for clinician A foundation model for clinician-centered drug repurposing", "speaker": "小兒部-徐萬夫醫師", "url": "https://www.nature.com/articles/s41591-024-03233-x"}, {"y": 114, "date": "114/1/3", "journal": "Nature Medicine", "title": "A whole -slide foundation model for slide foundation model for pathology from real -world data", "speaker": "睡眠醫學中心-孟繁俊醫師", "url": null}, {"y": 114, "date": "114/3/28", "journal": "Nature Medicine", "title": "Integrated image-based deep learning and language models for primary diabetes care", "speaker": "心臟外科-張瑞宗醫師", "url": "https://www.nature.com/articles/s41591-024-03139-8"}, {"y": 114, "date": "114/3/28", "journal": "Nature Medicine", "title": "Pre-trained multimodal large language model enhances dermatological diagnosis using SkinGPT-4", "speaker": "胃腸科-陳培慈醫師", "url": "https://www.nature.com/articles/s41467-024-50043-3"}, {"y": 114, "date": "114/4/25", "journal": "National Institutes of Health", "title": "Comparing Physician and Artificial Intelligence Chatbot Responses to Patient Questions Posted to a Public Social Media Forum", "speaker": "藥學部-趙正宜藥師", "url": "https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2804309"}, {"y": 114, "date": "114/4/25", "journal": "Nature Medicine", "title": "A visual–language foundation model for pathology image analysis using medical Twitter", "speaker": "臨床病理科-黎嘉君醫師", "url": "https://www.nature.com/articles/s41591-023-02504-3"}, {"y": 114, "date": "114/5/16", "journal": "Nature Medicine", "title": "Evaluation and mitigation of the limitations of large language models in clinical decision-making", "speaker": "皮膚部-劉昇雯醫師", "url": "https://www.nature.com/articles/s41591-024-03097-1"}, {"y": 114, "date": "114/5/16", "journal": "Nature Medicine", "title": "Large language models encode clinical knowledge", "speaker": "藥學部-林新中藥師", "url": "https://www.nature.com/articles/s41586-023-06291-2"}, {"y": 114, "date": "114/5/23", "journal": "National Institutes of Health", "title": "Assessing the potential of GPT-4 to perpetuate racial and gender biases in health care: a model evaluation study", "speaker": "護理部-陳宏梅督導長", "url": "https://www.thelancet.com/journals/landig/article/PIIS2589-7500(23)00225-X/fulltext"}, {"y": 114, "date": "114/5/23", "journal": "National Institutes of Health", "title": "Assessing the Risk of Bias in Randomized Clinical Trials With Large Language Models", "speaker": "放射腫瘤部-黃文彥主任", "url": "https://pubmed.ncbi.nlm.nih.gov/38776081/"}, {"y": 114, "date": "114/6/6", "journal": "Nature Medicine", "title": "Leveraging generative AI to prioritize drug repurposing candidates for Alzheimer’s disease with real-world clinical validation", "speaker": "數位醫療中心-李芯工程師(藥師背景)", "url": "https://www.nature.com/articles/s41746-024-01038-3"}, {"y": 114, "date": "114/6/6", "journal": "Nature Medicine", "title": "A generalist vision–language foundation model for diverse biomedical tasks", "speaker": "教學部-李俊何公衛師", "url": "https://www.nature.com/articles/s41591-024-03185-2"}, {"y": 114, "date": "114/6/20", "journal": "Nature Medicine", "title": "Evaluating the use of large language models to provide clinical recommendations in the Emergency Department", "speaker": "臨床藥學部-潘萫嬑藥師", "url": "https://www.nature.com/articles/s41467-024-52415-1"}, {"y": 114, "date": "114/6/20", "journal": "National Institutes of Health", "title": "Language Model Influence on Diagnostic Reasoning A Randomized Clinical Trial", "speaker": "創傷醫學科-張哲銜醫師", "url": "https://pubmed.ncbi.nlm.nih.gov/39466245/"}, {"y": 114, "date": "114/7/11", "journal": "Lacent DIGITAL HEALTH", "title": "The potential of Generative Pre-trained Transformer 4", "speaker": "胸腔內科高壓氧中心-張山岳主任", "url": "https://www.thelancet.com/journals/landig/article/PIIS2589-7500(24)00246-2/fulltext"}, {"y": 114, "date": "114/7/11", "journal": "RSNA", "title": "Domain-adapted large language models for classifying nuclear medicine reports", "speaker": "核子醫學-陳義丰主任", "url": "https://pubmed.ncbi.nlm.nih.gov/38074793/"}, {"y": 114, "date": "114/7/25", "journal": "National Institutes of Health", "title": "Artificial intelligence-assisted detection of nasopharyngeal carcinoma on endoscopic images: a national, multicentre, model development and validation study", "speaker": "耳鼻喉部-林鴻哲醫師", "url": "https://www.thelancet.com/journals/landig/article/PIIS2589-7500(25)00041-X/fulltext"}, {"y": 114, "date": "114/8/8", "journal": "National Institutes of Health", "title": "Transformer-based deep learning model for the diagnosis of suspected lung cancer in primary care based on electronic health record data", "speaker": "睡眠醫學中心-孟繁俊主任", "url": "https://pubmed.ncbi.nlm.nih.gov/39536394/"}, {"y": 114, "date": "114/8/8", "journal": "Nature Medicine", "title": "Collaboration between clinicians and vision–language models in radiology report generation", "speaker": "急診部-高肇亨醫師", "url": "https://www.nature.com/articles/s41591-024-03302-1"}, {"y": 114, "date": "114/9/12", "journal": "Nature Medicine", "title": "Pretrained patient trajectories for adverse drug event prediction using common data model-based electronic health records", "speaker": "DMC-李芯工程師-自選文章", "url": "https://www.nature.com/articles/s43856-025-00914-7"}, {"y": 114, "date": "114/9/26", "journal": "The Lancet", "title": "Face Age, a deep learning system to estimate biological age from face photographs to improve prognostication: a model development and validation study", "speaker": "急診部-蘇育德醫師", "url": "https://www.thelancet.com/journals/landig/article/PIIS2589-7500(25)00042-1/fulltext"}, {"y": 114, "date": "114/9/26", "journal": "Nature Medicine", "title": "AI-based large-scale screening of gastric cancer from noncontrast CT imaging", "speaker": "腫瘤醫學部-張平穎主任", "url": "https://www.nature.com/articles/s41591-025-03785-6"}, {"y": 114, "date": "114/10/17", "journal": "Lacent DIGITAL HEALTH", "title": "Assessing genotype−phenotype correlations in colorectal cancer with deep learning: a multicentre cohort study", "speaker": "放射腫瘤部-吳哲廣醫師", "url": "https://www.thelancet.com/journals/landig/article/PIIS2589-7500(25)00073-1/fulltext"}, {"y": 114, "date": "114/11/7", "journal": "Nature Medicine", "title": "Large language model-based biological age prediction in large-scale populations", "speaker": "病歷資訊組-聞中傑組長", "url": "https://www.nature.com/articles/s41591-025-03856-8"}, {"y": 114, "date": "114/11/7", "journal": "Nature Medicine", "title": "AI-based large-scale screening of gastric cancer from noncontrast CT imaging(重複文章，但講師已準備好簡報)", "speaker": "放射腫瘤部-沈柏鍵醫師", "url": "https://www.nature.com/articles/s41591-025-03785-6"}, {"y": 114, "date": "114/12/19", "journal": "Nature Medicine", "title": "A personal health large language model for sleep and fitness coaching", "speaker": "DMC-李芯工程師", "url": "https://www.nature.com/articles/s41591-025-03888-0"}, {"y": 115, "date": "115/1/2", "journal": "npj Digital Medicine", "title": "A generative AI teaching assistant for personalized learning in medical education(主要分享)", "speaker": "林冠勳主任", "url": "https://www.nature.com/articles/s41746-025-02022-1"}, {"y": 115, "date": "115/1/2", "journal": "npj Digital Medicine", "title": "Digital twins for the era of personalized surgery(附加補充)", "speaker": "林冠勳主任", "url": "https://www.nature.com/articles/s41746-025-01575-5"}, {"y": 115, "date": "115/4/24", "journal": "Nature Medicine", "title": "A multimodal whole-slide foundation model for pathology", "speaker": "皮膚科 劉禧齡醫師", "url": "https://www.nature.com/articles/s41591-025-03982-3"}, {"y": 115, "date": "115/4/24", "journal": "Lacent DIGITAL HEALTH", "title": "Snapshot artificial intelligence—determination of ejection fraction from a single frame still image: a multi-institutional, retrospective model development and validation study", "speaker": "胸腔外科 鄧翔醫師", "url": "https://www.thelancet.com/journals/landig/article/PIIS2589-7500(25)00027-5/fulltext"}, {"y": 115, "date": "115/6/5", "journal": "npj Digital Medicine", "title": "Determinants of depressive symptoms in multinational middle-aged and older adults", "speaker": "國防醫學大學 醫學科學研究所 林彥聖 助理教授", "url": "https://www.nature.com/articles/s41746-025-01905-7"}, {"y": 115, "date": "115/6/5", "journal": "Nature Medicine", "title": "Multimodal AI correlates of glucose spikes in people with normal glucose regulation, pre-diabetes and type 2 diabetes", "speaker": "婦產部 賴禹儒 主任", "url": "https://www.nature.com/articles/s41591-025-03849-7"}, {"y": 115, "date": "115/7/3", "journal": "Nature Medicine", "title": "Clinical validation of an AI-based blood testing device for diagnosis and prognosis of acute infection and sepsis", "speaker": "皮膚科部 李佩玲 醫師", "url": "https://www.nature.com/articles/s41591-025-03933-y"}, {"y": 115, "date": "115/7/3", "journal": "npj Digital Medicine", "title": "AI assisted prediction of unplanned intensive care admissions using natural language processing in elective neurosurgery", "speaker": "婦產部 王晨宇 醫師", "url": "https://www.nature.com/articles/s41746-025-01952-0"}, {"y": 115, "date": "115/8/28", "journal": "Nature Medicine", "title": "Data-driven prioritization of high-risk individuals for weight loss interventions", "speaker": "護理部 葉素蕙 護理長", "url": "https://www.nature.com/articles/s41591-026-04353-2"}, {"y": 115, "date": "115/8/28", "journal": "Nature Medicine", "title": "Prediction of antibiotic-associated cutaneous adverse drug reactions using electronic health record foundation models", "speaker": "藥學部 林新中藥師", "url": "https://www.nature.com/articles/s41746-026-02503-x"}, {"y": 115, "date": "115/9/11", "journal": "Nature Medicine", "title": "Clinical implementation of an AI-based prediction model for decision support for patients undergoing colorectal cancer surgery", "speaker": "感染科 林敬堯 醫師", "url": "https://www.nature.com/articles/s41591-025-03942-x"}, {"y": 115, "date": "115/11/27", "journal": "Nature Medicine", "title": "AI-based chest X-ray prioritization in the lung cancer diagnostic pathway: the LungIMPACT randomized controlled trial", "speaker": "數位醫療中心 林冠勳 主任", "url": "https://www.nature.com/articles/s41591-026-04253-5"}, {"y": 115, "date": "115/12/18", "journal": "Nature Medicine", "title": "Towards conversational diagnostic artificial intelligence", "speaker": "數位醫療中心 吳邦漢 工程師", "url": "https://www.nature.com/articles/s41586-025-08866-7"}, {"y": 116, "date": "116/2/26", "journal": "npj Digital Medicine", "title": "Advancing diagnostic equity through artificial intelligence chest radiograph screening for osteoporosis in Asian populations", "speaker": "黃敍愷主任", "url": "https://www.nature.com/articles/s41746-026-02484-x"}, {"y": 116, "date": "116/3/26", "journal": "Nature Medicine", "title": "AI framework for multidisease detection via retinal imaging", "speaker": "許智堯醫師", "url": "https://www.nature.com/articles/s41591-026-04359-w"}, {"y": 0, "date": "候選", "journal": "待認領", "title": "Endoscopist deskilling risk after exposure to artificial intelligence in colonoscopy: a multicentre, observational study", "speaker": "尚無講師", "url": "https://www.thelancet.com/journals/langas/article/PIIS2468-1253(25)00133-5/abstract"}, {"y": 0, "date": "候選", "journal": "待認領", "title": "An AI-Based OCT System to Detect Diabetic Macular EdemaA Prospective Validation and Noninferiority Randomized Clinical Trial", "speaker": "尚無講師", "url": "https://jamanetwork.com/journals/jama/fullarticle/2850451"}, {"y": 0, "date": "候選", "journal": "待認領", "title": "Real-time surveillance system for patient deterioration: a pragmatic cluster-randomized controlled trial", "speaker": "尚無講師", "url": "https://www.nature.com/articles/s41591-025-03609-7"}, {"y": 0, "date": "候選", "journal": "待認領", "title": "Supplemental MRI screening for breast cancer in women identified as high risk using artificial intelligence in Sweden (ScreenTrustMRI): a randomised controlled trial", "speaker": "尚無講師", "url": "https://www.sciencedirect.com/science/article/abs/pii/S0140673626017289?dgcid=rss_sd_all&utm_source=chatgpt.com"}, {"y": 0, "date": "候選", "journal": "待認領", "title": "A DeepSeek-powered AI system for automated chest radiograph interpretation in clinical practice", "speaker": "尚無講師", "url": "https://www.nature.com/articles/s41467-026-72680-6"}];
 ARTICLES.forEach(function(a,i){ a.id = "a"+i; a.seq = i; a.hidden = false; a.deleted = false; });
 /* 依年度、日期新到舊排列；候選文章（無日期）排在最後，同日維持原清單順序 */
@@ -1762,7 +2071,7 @@ function renderArticles(){
       + '<div><div class="t">'+esc(a.title)
       + (a.hidden ? ' <span class="pill hidden-pill">已隱藏</span>' : '')
       + '</div><div class="s">講師：'+esc(a.speaker)+'</div>'+link
-      + adminActions("article", a.id, a.hidden) + '</div>'
+      + adminActions("article", a.id, a.hidden, null, !!a.dbId) + '</div>'
       + '<span class="j">'+esc(a.journal)+'</span></article>';
   }).join("");
 }
