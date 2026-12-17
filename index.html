@@ -1011,7 +1011,7 @@ main.home-main{padding-top:44px}
 <div class="setpw-backdrop" id="setPasswordModal" hidden>
   <form class="setpw-card" id="setPasswordForm">
     <h3 style="margin-top:0">設定管理員密碼</h3>
-    <p class="note">您已透過邀請／重設連結進入，請設定管理員密碼（至少 8 碼）。設定完成後，即可用管理員信箱與此密碼登入。</p>
+    <p class="note">請設定管理員密碼（至少 8 碼）。設定完成後，即可用管理員信箱與此密碼登入；之後也可在管理員狀態列隨時變更。</p>
     <input type="password" id="newPassword" placeholder="新密碼（至少 8 碼）" autocomplete="new-password" minlength="8" required>
     <input type="password" id="newPassword2" placeholder="再次輸入新密碼" autocomplete="new-password" minlength="8" required>
     <p class="note" id="setPasswordStatus" aria-live="polite"></p>
@@ -1234,8 +1234,8 @@ function setAdminUI(){
     title.textContent = "管理員模式";
     status.textContent = currentUser.email + " 已登入。下方可查看講師報名與提需求詳細清單；文章庫與討論區每則內容下方有「管理員控制」可編輯／隱藏／恢復／刪除。";
     form.hidden = true; logout.hidden = false; priv.hidden = false; quick.hidden = false;
-    setpw.hidden = !!pwSet;
-    if (!pwSet) setpw.textContent = "設定管理員密碼（若尚未設定）";
+    setpw.hidden = false;
+    setpw.textContent = pwSet ? "變更管理員密碼" : "設定管理員密碼（若尚未設定）";
   } else if (currentUser){
     bar.classList.remove("is-admin");
     title.textContent = "管理員登入";
