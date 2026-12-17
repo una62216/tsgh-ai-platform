@@ -329,7 +329,20 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 .modal-actions .btn{padding:11px 24px}
 .btn.danger-solid{background:#C93E26;color:#fff}
 
-/* 管理員模式（示意） */
+/* 管理員登入（正式版） */
+.admin-login{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.admin-login input{padding:9px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font:inherit}
+.admin-private{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.admin-private h3{margin:10px 0 8px}
+.private-item{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--surface)}
+.private-item pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:6px 0}
+.private-item .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.private-item select{padding:7px 10px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font:inherit}
+.setpw-backdrop{position:fixed;inset:0;background:rgba(10,14,30,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:18px}
+.setpw-backdrop[hidden]{display:none}
+.setpw-card{background:var(--surface);color:inherit;border-radius:20px;padding:24px;max-width:420px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.setpw-card input{width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid var(--border);border-radius:12px;margin:8px 0;background:var(--surface);color:inherit;font:inherit}
+/* 管理員模式 */
 .admin-bar{margin-top:18px;background:var(--surface);border:1.5px dashed var(--indigo);border-radius:22px;
   padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;box-shadow:var(--shadow-sm)}
 .admin-bar .txt{flex:1;min-width:240px;font-size:.9rem;color:var(--muted)}
@@ -499,9 +512,19 @@ main.home-main{padding-top:44px}
 
 <div class="wrap" id="adminBarWrap" hidden>
   <div class="admin-bar">
-    <div class="txt"><strong>管理員模式（示意）</strong>：開啟後可隱藏／恢復顯示討論區留言／需求與歷年文章庫項目（文章刪除也在管理員模式；討論區的編輯／刪除已在每張卡片上）。
-      此為目前示意版的本頁操作，<strong>重新整理後即重置</strong>；正式上線需管理員登入與後端權限。</div>
-    <button type="button" class="admin-toggle" id="adminToggle" aria-pressed="false">開啟管理員模式（示意）</button>
+    <div class="txt"><strong>管理員登入</strong>：<span id="adminStatus">未登入。一般訪客可瀏覽與送出表單；資料儲存於中心資料庫，LINE ID 與需求詳細內容僅管理員可見。</span></div>
+    <form class="admin-login" id="adminLoginForm">
+      <input type="email" id="adminEmail" placeholder="管理員信箱" autocomplete="username" required>
+      <input type="password" id="adminPassword" placeholder="管理員密碼" autocomplete="current-password" required>
+      <button type="submit" class="admin-toggle">管理員登入</button>
+    </form>
+    <button type="button" class="admin-toggle" id="adminLogout" hidden>登出管理員</button>
+    <div class="admin-private" id="adminPrivate" hidden>
+      <h3>講師報名清單（僅管理員）</h3>
+      <div id="privateLecturerList"><p class="note">載入中…</p></div>
+      <h3>提需求詳細清單（僅管理員）</h3>
+      <div id="privateRequirementList"><p class="note">載入中…</p></div>
+    </div>
   </div>
 </div>
 
@@ -747,7 +770,7 @@ main.home-main{padding-top:44px}
       <a class="entry-row" href="#discussion">
         <span class="entry-no">05</span>
         <div class="row-main"><h3>雙向交流討論區</h3>
-          <p>教育訓練合作、預約臨床 AI 提案與其他需求；平台只留公開摘要，詳細內容寄送中心信箱。</p></div>
+          <p>教育訓練合作、預約臨床 AI 提案與其他需求；平台只顯示公開摘要，詳細內容僅管理員可見。</p></div>
         <span class="row-arrow" aria-hidden="true">→</span>
       </a>
     </div>
@@ -761,7 +784,7 @@ main.home-main{padding-top:44px}
   <section id="news">
     <div class="sec-head"><h2>最新公告</h2><span class="sub">AI 相關資訊、教育訓練、研討會與演講，不定期更新</span></div>
     <div class="rule"></div>
-    <div class="announce">
+    <div class="announce" id="announceList">
       <article class="card">
         <span class="tag">AI 讀書會</span>
         <h3><span class="when">115/12/18（五）12:00–13:00</span> 第三演講廳</h3>
@@ -805,7 +828,7 @@ main.home-main{padding-top:44px}
     <div class="rule"></div>
     <form class="form-card" id="recruitForm">
       <p class="callout">可自訂高級期刊文章，經本中心審核後即可分享；可先挑選希望場次，文章或場次亦可先列候補。
-        填寫完成後按下下方按鈕，頁面會產生三種寄送方式（Gmail、郵件程式、複製內容），請擇一將報名內容寄至中心信箱
+        填寫完成後按下下方按鈕，報名資料會儲存至中心資料庫（僅管理員可見），頁面也會產生三種寄送方式（Gmail、郵件程式、複製內容）作為通知備援，請擇一將報名內容寄至中心信箱
         <strong>tsgh.dmc@gmail.com</strong>，並在郵件中按下寄送，中心才會收到。</p>
       <p id="recruitPreselect" aria-live="polite" hidden></p>
       <div class="grid2">
@@ -843,10 +866,10 @@ main.home-main{padding-top:44px}
         <div class="field full"><label for="rNote">備註</label>
           <textarea id="rNote" placeholder="其他想讓中心知道的事項，例如文章候補說明、可配合的其他日期"></textarea></div>
       </div>
-      <p class="note">按下按鈕只會產生寄送選項，不會自動寄出，也不會清空您填寫的資料。請再點選「用 Gmail 寄送」、
+      <p class="note">按下按鈕會將報名儲存至中心資料庫並產生寄送選項；郵件不會自動寄出，也不會清空您填寫的資料。請再點選「用 Gmail 寄送」、
         「用郵件程式寄送」或「複製報名內容」其中一種方式完成寄送；收件人、主旨與完整內容都會預先填好。
-        本頁顯示的報名摘要不含 LINE ID，LINE ID 只會出現在寄給中心的信件／複製內容中，不會對外公開。</p>
-      <button class="btn coral" type="submit">下一步：選擇寄送方式</button>
+        本頁顯示的報名摘要不含 LINE ID；LINE ID 僅儲存於中心資料庫供管理員聯繫，並出現在寄給中心的信件／複製內容中，不會對外公開。</p>
+      <button class="btn coral" type="submit">送出講師報名</button>
       <div class="result" id="recruitResult" aria-live="polite"></div>
     </form>
   </section>
@@ -869,7 +892,7 @@ main.home-main{padding-top:44px}
       <button type="button" class="btn ghost more-btn" id="libMoreBtn" aria-expanded="false" aria-controls="articleList">顯示更多文章</button>
     </div>
     <p class="note" style="margin-top:14px">資料來源：數位醫療中心讀書會文章清單試算表（113–116 年）。
-      「候選文章」為清單中尚無講師之文章，歡迎於講師徵招表單認領導讀。管理員可於上方開啟「管理員模式（示意）」隱藏或刪除文章（本頁操作，重新整理後重置）。</p>
+      「候選文章」為清單中尚無講師之文章，歡迎於講師徵招表單認領導讀。管理員登入後可隱藏或刪除文章，變更會寫回中心資料庫。</p>
   </section>
 </main>
 </div>
@@ -878,7 +901,7 @@ main.home-main{padding-top:44px}
 <main class="wrap page-main">
   <!-- ===== 交流討論區 ===== -->
   <section id="forum">
-    <div class="sec-head"><h2>雙向交流討論區</h2><span class="sub">平台只留公開摘要供大家參考，完整詳細內容寄送中心信箱</span></div>
+    <div class="sec-head"><h2>雙向交流討論區</h2><span class="sub">平台只顯示公開摘要供大家參考，完整詳細內容僅管理員可見</span></div>
     <div class="rule"></div>
     <div class="cat-grid">
       <article class="card">
@@ -902,8 +925,7 @@ main.home-main{padding-top:44px}
     </div>
 
     <div class="tools" id="forumChips" role="group" aria-label="依分類篩選貼文"></div>
-    <p class="note forum-note">每則留言／需求卡片可直接點「編輯」修改公開內容，或點「刪除」移除（刪除前會跳出確認）。
-      示意版的編輯／刪除只作用於目前頁面，<strong>重新整理後即重置</strong>，不會儲存。
+    <p class="note forum-note">需求與留言會儲存於中心資料庫；編輯、刪除、隱藏與恢復僅限管理員登入後操作，變更對所有訪客一致。
       留言或編輯儲存後，頁面會提供寄送選項；須在 Gmail／郵件程式<strong>按下寄送</strong>，中心才會收到，網站不會自動寄信。</p>
     <div class="forum-notice" id="forumNotice" aria-live="polite" hidden></div>
     <div class="result" id="forumSendBox" aria-live="polite"></div>
@@ -912,7 +934,7 @@ main.home-main{padding-top:44px}
     <form class="form-card" id="postForm">
       <h3 style="margin-top:0">新增需求</h3>
       <p class="callout light">送出後，討論區列表<strong>只會顯示公開摘要</strong>、分類、姓名／單位與聯繫分機；
-        完整詳細內容<strong>不會顯示於平台</strong>。頁面會產生三種寄送方式（Gmail、郵件程式、複製完整內容），
+        完整詳細內容<strong>不會顯示於平台</strong>，僅儲存於中心資料庫供管理員查看。頁面也會產生三種寄送方式（Gmail、郵件程式、複製完整內容）作為通知備援，
         請擇一將完整內容寄至中心信箱 <strong>tsgh.dmc@gmail.com</strong>，並在郵件中按下寄送，中心才會收到。</p>
       <div class="grid2">
         <div class="field"><label for="pCat">需求分類 <span class="req">*</span></label>
@@ -941,12 +963,12 @@ main.home-main{padding-top:44px}
             placeholder="簡述需求類型與希望協助方向即可，勿填寫敏感或詳細內容（此摘要會顯示於討論區列表）"></textarea></div>
         <div class="field full"><label for="pDetail">完整詳細內容（不顯示於平台） <span class="req">*</span></label>
           <textarea id="pDetail" class="long" required
-            placeholder="請完整描述背景、希望中心協助的事項、預期成果與其他細節。此內容只會出現在寄往 tsgh.dmc@gmail.com 的郵件中，不會顯示於平台列表。"></textarea>
-          <span class="hint">送出後請選擇寄送方式（建議優先使用 Gmail），確認預填內容後按下寄送，中心才會收到詳細內容。</span></div>
+            placeholder="請完整描述背景、希望中心協助的事項、預期成果與其他細節。此內容僅儲存於中心資料庫供管理員查看，不會顯示於平台列表。"></textarea>
+          <span class="hint">送出後詳細內容會儲存至中心資料庫；也可再選擇寄送方式（建議優先使用 Gmail）通知中心信箱。</span></div>
       </div>
-      <p class="note">示意版：公開摘要僅顯示於本頁（重新整理後消失），不會儲存；詳細內容不會自動寄出，
-        須由您在 Gmail／郵件程式中按下寄送。按下按鈕不會清空您填寫的資料，寄送失敗時可修改後再按一次更新寄送內容。</p>
-      <button class="btn coral" type="submit">新增公開摘要並選擇寄送方式</button>
+      <p class="note">公開摘要與詳細內容會儲存於中心資料庫（詳細內容僅管理員可見）；郵件不會自動寄出，
+        如需寄送通知，須由您在 Gmail／郵件程式中按下寄送。按下按鈕不會清空您填寫的資料。</p>
+      <button class="btn coral" type="submit">送出需求並儲存</button>
       <div class="result" id="postResult" aria-live="polite"></div>
     </form>
 
@@ -955,7 +977,7 @@ main.home-main{padding-top:44px}
            aria-labelledby="deleteModalTitle" aria-describedby="deleteModalDesc">
         <h3 id="deleteModalTitle">確定要刪除這則內容嗎？</h3>
         <p class="target" id="deleteModalDesc"></p>
-        <p>刪除後僅從目前頁面移除（示意版，重新整理後重置），無法復原。</p>
+        <p>刪除後將自資料庫移除並對所有訪客生效，無法復原。</p>
         <div class="modal-actions">
           <button type="button" class="btn ghost" id="deleteCancelBtn">取消</button>
           <button type="button" class="btn danger-solid" id="deleteConfirmBtn">確認刪除</button>
@@ -966,6 +988,17 @@ main.home-main{padding-top:44px}
 </main>
 </div>
 
+</div>
+
+<div class="setpw-backdrop" id="setPasswordModal" hidden>
+  <form class="setpw-card" id="setPasswordForm">
+    <h3 style="margin-top:0">設定管理員密碼</h3>
+    <p class="note">您已透過邀請／重設連結進入，請設定管理員密碼（至少 8 碼）。設定完成後，即可用管理員信箱與此密碼登入。</p>
+    <input type="password" id="newPassword" placeholder="新密碼（至少 8 碼）" autocomplete="new-password" minlength="8" required>
+    <input type="password" id="newPassword2" placeholder="再次輸入新密碼" autocomplete="new-password" minlength="8" required>
+    <p class="note" id="setPasswordStatus" aria-live="polite"></p>
+    <button class="btn coral" type="submit" style="width:100%">設定密碼</button>
+  </form>
 </div>
 
 <!-- 浮動「Top」按鍵：置於六個 .page 之外，所有頁面共用同一顆 -->
@@ -1014,7 +1047,7 @@ main.home-main{padding-top:44px}
       else links[j].removeAttribute("aria-current");
     }
     var adminWrap = document.getElementById("adminBarWrap");
-    if (adminWrap) adminWrap.hidden = !(page === "library" || page === "discussion");
+    if (adminWrap) adminWrap.hidden = !(page === "library" || page === "discussion" || page === "lecturer");
     document.title = PAGE_TITLES[page];
     if (scrollTop){
       var root = document.documentElement;
@@ -1067,6 +1100,7 @@ main.home-main{padding-top:44px}
   showPage(resolvePage(location.hash) || "home", true);
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 /* ---------- 讀書會場次（依 115–116 年簡報） ---------- */
@@ -1102,20 +1136,24 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
 
-/* ---------- 管理員模式（示意，本頁操作，重新整理重置） ---------- */
+/* ---------- Supabase 正式版後端與管理員權限 ---------- */
+var SUPABASE_URL = "https://eqzijrfedpdmydddzhuq.supabase.co";
+var SUPABASE_KEY = "sb_publishable_3QS9bnV_zA4lM6kGeSdXaA_YX8JXyTv";
+var sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 var adminMode = false;
-var pendingDelete = null; /* "kind:id" 或 "reply:postId:replyId" */
+var currentUser = null;
+var pendingDelete = null;
 function adminActions(kind, id, hidden, postId){
-  /* 討論區留言／需求的編輯／刪除在每張卡片上（itemActions），管理員列只用於文章庫，避免刪除鍵重複 */
   if (!adminMode || kind !== "article") return "";
   var key = kind + ":" + (postId ? postId + ":" : "") + id;
   var attrs = ' data-kind="'+kind+'" data-id="'+esc(id)+'"' + (postId ? ' data-post="'+esc(postId)+'"' : '');
   if (pendingDelete === key){
-    return '<div class="admin-actions"><span class="lbl">管理員（示意）：確定要刪除？刪除後僅從目前頁面移除。</span>'
+    return '<div class="admin-actions"><span class="lbl">管理員：確定要刪除？刪除後將自資料庫移除。</span>'
       + '<button type="button" class="abtn danger confirm" data-admin="confirm-delete"'+attrs+'>確認刪除</button>'
       + '<button type="button" class="abtn" data-admin="cancel-delete"'+attrs+'>取消</button></div>';
   }
-  return '<div class="admin-actions"><span class="lbl">管理員（示意）</span>'
+  return '<div class="admin-actions"><span class="lbl">管理員</span>'
     + (hidden
         ? '<button type="button" class="abtn" data-admin="show"'+attrs+'>恢復顯示</button>'
         : '<button type="button" class="abtn" data-admin="hide"'+attrs+'>隱藏</button>')
@@ -1130,26 +1168,244 @@ function findAdminItem(kind, id, postId){
   }
   return null;
 }
-function handleAdminClick(ev){
+async function dbUpdate(table, values, id){
+  if (!sb) return {error:{message:"資料庫未載入"}};
+  return await sb.from(table).update(values).eq("id", id);
+}
+async function handleAdminClick(ev){
   var btn = ev.target.closest("[data-admin]"); if(!btn) return false;
+  if (!adminMode) return false;
   var kind = btn.getAttribute("data-kind"), id = btn.getAttribute("data-id"),
       postId = btn.getAttribute("data-post"), act = btn.getAttribute("data-admin");
   var key = kind + ":" + (postId ? postId + ":" : "") + id;
   var item = findAdminItem(kind, id, postId);
   if (act === "delete") pendingDelete = key;
   else if (act === "cancel-delete") pendingDelete = null;
-  else if (item && act === "hide") item.hidden = true;
-  else if (item && act === "show") item.hidden = false;
-  else if (item && act === "confirm-delete"){ item.deleted = true; pendingDelete = null; }
+  else if (item && (act === "hide" || act === "show")){
+    var hide = act === "hide";
+    if (item.dbId){
+      var r1 = await dbUpdate("articles", {is_visible: !hide, updated_at: new Date().toISOString()}, item.dbId);
+      if (r1.error){ alert("更新失敗：" + r1.error.message); return true; }
+    }
+    item.hidden = hide;
+  }
+  else if (item && act === "confirm-delete"){
+    if (item.dbId && sb){
+      var r2 = await sb.from("articles").delete().eq("id", item.dbId);
+      if (r2.error){ alert("刪除失敗：" + r2.error.message); return true; }
+    }
+    item.deleted = true; pendingDelete = null;
+  }
   renderArticles(); renderPosts();
   return true;
 }
-document.getElementById("adminToggle").addEventListener("click", function(){
-  adminMode = !adminMode; pendingDelete = null;
-  this.setAttribute("aria-pressed", String(adminMode));
-  this.textContent = adminMode ? "關閉管理員模式（示意）" : "開啟管理員模式（示意）";
-  renderArticles(); renderPosts();
+function setAdminUI(){
+  var status = document.getElementById("adminStatus");
+  var form = document.getElementById("adminLoginForm");
+  var logout = document.getElementById("adminLogout");
+  var priv = document.getElementById("adminPrivate");
+  if (adminMode && currentUser){
+    status.textContent = "已登入管理員：" + currentUser.email + "。可隱藏／恢復／刪除／編輯內容，並查看下方私密清單。";
+    form.hidden = true; logout.hidden = false; priv.hidden = false;
+  } else if (currentUser){
+    status.textContent = "已登入 " + currentUser.email + "，但此帳號不是管理員，無法使用管理功能。";
+    form.hidden = true; logout.hidden = false; priv.hidden = true;
+  } else {
+    status.textContent = "未登入。一般訪客可瀏覽與送出表單；資料儲存於中心資料庫，LINE ID 與需求詳細內容僅管理員可見。";
+    form.hidden = false; logout.hidden = true; priv.hidden = true;
+  }
+}
+async function refreshAdminState(session){
+  currentUser = session && session.user ? session.user : null;
+  adminMode = false;
+  if (currentUser && sb){
+    var q = await sb.from("admins").select("email,role").eq("user_id", currentUser.id).maybeSingle();
+    if (!q.error && q.data) adminMode = true;
+  }
+  setAdminUI();
+  if (typeof renderArticles === "function") renderArticles();
+  if (typeof renderPosts === "function") renderPosts();
+  if (adminMode) loadPrivateLists();
+}
+async function loadPrivateLists(){
+  if (!sb || !adminMode) return;
+  var lec = await sb.from("lecturer_applications").select("*").order("created_at", {ascending:false});
+  var req = await sb.from("requirement_details").select("*").order("created_at", {ascending:false});
+  var lecEl = document.getElementById("privateLecturerList");
+  var reqEl = document.getElementById("privateRequirementList");
+  if (lec.error) lecEl.innerHTML = '<p class="note">載入失敗：'+esc(lec.error.message)+'</p>';
+  else if (!lec.data.length) lecEl.innerHTML = '<p class="note">尚無講師報名。</p>';
+  else lecEl.innerHTML = lec.data.map(function(a){
+    var opts = ["待本中心審核","已核准","列候補","不採用"].map(function(o){
+      return '<option'+(a.review_status===o?" selected":"")+'>'+o+'</option>';}).join("");
+    return '<div class="private-item"><strong>'+esc(a.name)+'／'+esc(a.unit)+'</strong> · '+esc(a.preferred_session)
+      + '<pre>申請方式：'+esc(a.apply_type)+'\n職稱：'+esc(a.title||"—")+'\n聯繫分機：'+esc(a.contact_ext||"未填")
+      + (a.line_id ? '\nLINE ID：'+esc(a.line_id) : '')
+      + '\nEmail：'+esc(a.email||"—")+'\n候補場次：'+esc(a.backup_session||"不指定")
+      + '\n文章：'+esc(a.article_title||"待訂")+'\n期刊：'+esc(a.journal||"—")
+      + '\n連結／DOI：'+esc(a.article_url||"—")+'\n備註：'+esc(a.note||"—")+'</pre>'
+      + '<div class="row"><label>審核狀態 <select data-private-status="lecturer_applications:review_status:'+esc(a.id)+'">'+opts+'</select></label>'
+      + '<button type="button" class="abtn danger" data-private-delete="lecturer_applications:'+esc(a.id)+'">刪除</button></div></div>';
+  }).join("");
+  if (req.error) reqEl.innerHTML = '<p class="note">載入失敗：'+esc(req.error.message)+'</p>';
+  else if (!req.data.length) reqEl.innerHTML = '<p class="note">尚無提需求詳細內容。</p>';
+  else reqEl.innerHTML = req.data.map(function(a){
+    var opts = ["待處理","處理中","已完成"].map(function(o){
+      return '<option'+(a.handling_status===o?" selected":"")+'>'+o+'</option>';}).join("");
+    return '<div class="private-item"><strong>'+esc(a.title)+'</strong> · '+esc(a.category)
+      + '<pre>姓名／單位：'+esc(a.author_name)+'／'+esc(a.author_unit)+'\n聯繫分機：'+esc(a.contact_ext||"未填")
+      + '\n希望時間：'+esc(a.preferred_time||"—")+'\n急迫程度：'+esc(a.urgency)
+      + '\n公開摘要：'+esc(a.summary)+'\n完整詳細內容：\n'+esc(a.detail)+'</pre>'
+      + '<div class="row"><label>處理狀態 <select data-private-status="requirement_details:handling_status:'+esc(a.id)+'">'+opts+'</select></label>'
+      + '<button type="button" class="abtn danger" data-private-delete="requirement_details:'+esc(a.id)+'">刪除</button></div></div>';
+  }).join("");
+}
+document.getElementById("adminPrivate").addEventListener("change", async function(ev){
+  var sel = ev.target.closest("[data-private-status]"); if(!sel || !sb) return;
+  var parts = sel.getAttribute("data-private-status").split(":");
+  var values = {updated_at: new Date().toISOString()}; values[parts[1]] = sel.value;
+  var r = await sb.from(parts[0]).update(values).eq("id", parts[2]);
+  if (r.error) alert("狀態更新失敗：" + r.error.message);
 });
+document.getElementById("adminPrivate").addEventListener("click", async function(ev){
+  var btn = ev.target.closest("[data-private-delete]"); if(!btn || !sb) return;
+  if (!confirm("確定要刪除這筆私密資料嗎？刪除後無法復原。")) return;
+  var parts = btn.getAttribute("data-private-delete").split(":");
+  var r = await sb.from(parts[0]).delete().eq("id", parts[1]);
+  if (r.error) alert("刪除失敗：" + r.error.message); else loadPrivateLists();
+});
+document.getElementById("adminLoginForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  if (!sb){ alert("資料庫連線未載入，請重新整理頁面。"); return; }
+  var email = document.getElementById("adminEmail").value.trim();
+  var password = document.getElementById("adminPassword").value;
+  var r = await sb.auth.signInWithPassword({email: email, password: password});
+  if (r.error){ alert("管理員登入失敗：" + r.error.message); return; }
+  document.getElementById("adminPassword").value = "";
+  await refreshAdminState(r.data.session);
+  await loadPostsFromDb();
+  if (!adminMode) alert("此帳號不是管理員，無法使用管理功能。");
+});
+document.getElementById("adminLogout").addEventListener("click", async function(){
+  if (sb) await sb.auth.signOut();
+  await refreshAdminState(null);
+  await loadPostsFromDb();
+});
+/* 邀請／重設密碼：URL 帶 type=invite 或 type=recovery 時顯示設定密碼 */
+function checkPasswordSetup(){
+  var h = location.hash || "", q = location.search || "";
+  if (/type=(invite|recovery)/.test(h) || /type=(invite|recovery)/.test(q)){
+    document.getElementById("setPasswordModal").hidden = false;
+  }
+}
+document.getElementById("setPasswordForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var status = document.getElementById("setPasswordStatus");
+  var pw = document.getElementById("newPassword").value;
+  var pw2 = document.getElementById("newPassword2").value;
+  if (pw !== pw2){ status.textContent = "兩次輸入的密碼不一致，請重新輸入。"; return; }
+  if (!sb){ status.textContent = "資料庫連線未載入，請重新整理頁面。"; return; }
+  status.textContent = "設定中…";
+  var r = await sb.auth.updateUser({password: pw});
+  if (r.error){ status.textContent = "設定失敗：" + r.error.message + "（邀請連結可能已過期，請聯繫中心重新寄送。）"; return; }
+  status.textContent = "密碼設定完成。請至「歷年文章庫」或「雙向交流討論區」頁面上方，用管理員信箱與新密碼登入。";
+  var sess = await sb.auth.getSession();
+  await refreshAdminState(sess.data.session);
+  setTimeout(function(){ document.getElementById("setPasswordModal").hidden = true; }, 3500);
+});
+async function loadPostsFromDb(){
+  if (!sb) return false;
+  var pq = await sb.from("discussion_posts").select("*").order("created_at", {ascending:false});
+  if (pq.error) return false;
+  var rq = await sb.from("discussion_replies").select("*").order("created_at", {ascending:true});
+  var replies = rq.error ? [] : rq.data;
+  posts = pq.data.filter(function(r){ return r.status !== "deleted"; }).map(function(r){
+    return {id:r.id, dbId:r.id, cat:r.category, demo:false,
+      hidden:r.status==="hidden", deleted:false, edited:false,
+      title:r.title, summary:r.summary, name:r.author_name, unit:r.author_unit,
+      who:r.author_unit+" · "+r.author_name, ext:r.contact_ext||"",
+      when:r.preferred_time ? "希望時間："+r.preferred_time : "", urgency:r.urgency,
+      replies: replies.filter(function(x){ return x.post_id===r.id && x.status!=="deleted"; }).map(function(x){
+        return {id:x.id, dbId:x.id, demo:false, hidden:x.status==="hidden", deleted:false,
+          edited:false, who:x.author_name, ext:x.contact_ext||"", text:x.body};
+      })};
+  });
+  renderPosts();
+  return true;
+}
+async function loadContentFromDb(){
+  if (!sb) return;
+  var aq = await sb.from("articles").select("*").order("session_date", {ascending:false, nullsFirst:false});
+  if (!aq.error && aq.data.length){
+    ARTICLES = aq.data.map(function(r,i){
+      var d = r.session_date ? r.session_date.split("-") : null;
+      return {id:"db"+i, dbId:r.id, seq:i, y:r.is_candidate?0:r.roc_year,
+        date:d ? (parseInt(d[0],10)-1911)+"/"+parseInt(d[1],10)+"/"+parseInt(d[2],10) : "候選文章",
+        journal:r.journal||"", title:r.title,
+        speaker:((r.lecturer_unit?r.lecturer_unit+" ":"")+(r.lecturer_name||"待認領")),
+        url:r.article_url||"", hidden:!r.is_visible, deleted:false};
+    });
+    ARTICLES.sort(function(a,b){ var diff=articleDateValue(b)-articleDateValue(a); return diff!==0?diff:a.seq-b.seq; });
+    renderArticles();
+  }
+  var nq = await sb.from("announcements").select("*").eq("is_visible", true)
+    .order("published_at", {ascending:false});
+  if (!nq.error && nq.data.length){
+    document.getElementById("announceList").innerHTML = nq.data.map(function(r){
+      return '<article class="card"><span class="tag">'+esc(r.category)+'</span><h3>'+esc(r.title)+'</h3><p>'+esc(r.body)+'</p></article>';
+    }).join("");
+  }
+  var sq = await sb.from("sessions").select("*").eq("is_visible", true)
+    .order("session_date", {ascending:true});
+  if (!sq.error && sq.data.length){
+    var groups = {}, order = [];
+    sq.data.forEach(function(r){
+      if (!groups[r.session_date]){ groups[r.session_date]=[]; order.push(r.session_date); }
+      groups[r.session_date].push(r);
+    });
+    var need = 0, missingOpts = [];
+    document.getElementById("sessionList").innerHTML = order.map(function(date){
+      var rows = groups[date], first = rows[0];
+      var d = date.split("-");
+      var roc = (parseInt(d[0],10)-1911)+"/"+parseInt(d[1],10)+"/"+parseInt(d[2],10);
+      var missing = rows.filter(function(r){ return r.needs_lecturer; }).length;
+      need += missing;
+      var venue = first.venue;
+      if (missing) missingOpts.push(roc+"（五）12:00–13:00 "+venue);
+      var badge = missing===0 ? '<span class="badge">已確認</span>' : '<span class="badge need">缺講師 · 徵招中</span>';
+      var items = rows.map(function(r){
+        if (r.needs_lecturer) return '<li><div class="paper missing">缺講師 — 文章待訂，歡迎認領導讀</div></li>';
+        var link = r.article_url ? ' <a href="'+esc(r.article_url)+'" target="_blank" rel="noopener">文章連結</a>' : '';
+        return '<li><div class="paper">'+esc(r.article_title||"文章待訂")+link+'</div>'
+          + '<div class="speaker">講師：'+esc(((r.lecturer_unit?r.lecturer_unit+" ":"")+(r.lecturer_name||"")))+'</div></li>';
+      }).join("");
+      var cta = missing ? '<div class="spacer"></div><button class="btn indigo-soft" type="button" data-session="'
+        + esc(roc+"（五）12:00–13:00 "+venue) + '">我要擔任本場講師</button>' : '';
+      return '<article class="session'+(missing?" need":"")+'"><div class="top"><div>'
+        + '<div class="date">'+esc(roc)+'（五）</div><div class="meta">12:00–13:00 · '+esc(venue)+'</div></div>'
+        + badge+'</div><ul>'+items+'</ul>'+cta+'</article>';
+    }).join("");
+    document.querySelectorAll(".need-count").forEach(function(el){ el.textContent = need; });
+    var opts = missingOpts.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'（缺講師）</option>'; }).join("");
+    var bopts = missingOpts.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'（候補）</option>'; }).join("");
+    rSession.innerHTML = '<option value="">請選擇希望場次</option>' + closedSession + opts
+      + '<option value="其他日期（備註說明）">其他日期（於備註說明）</option>';
+    rBackup.innerHTML = '<option value="">不指定候補場次</option>' + closedSession + bopts
+      + '<option value="其他日期（備註說明）">其他日期（於備註說明）</option>';
+  }
+}
+async function initSupabase(){
+  checkPasswordSetup();
+  if (!sb){ setAdminUI(); return; }
+  sb.auth.onAuthStateChange(function(event, session){
+    if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") checkPasswordSetup();
+    refreshAdminState(session);
+  });
+  var sess = await sb.auth.getSession();
+  await refreshAdminState(sess.data.session);
+  await loadContentFromDb();
+  await loadPostsFromDb();
+}
 
 var needCount = 0;
 var sessionHtml = SESSIONS.map(function(s){
@@ -1303,7 +1559,7 @@ function showForumSendBox(title, intro, subject, body, copyLabel){
   box.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 
-document.getElementById("recruitForm").addEventListener("submit", function(ev){
+document.getElementById("recruitForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
   var v = function(id){ return document.getElementById(id).value.trim(); };
   if (v("rBackup") && v("rBackup") === v("rSession")){
@@ -1344,11 +1600,24 @@ document.getElementById("recruitForm").addEventListener("submit", function(ev){
   var mailBody = mailLines.join("\n");
   var subject = "【AI 讀書會講師報名】"+v("rName")+"／"+v("rUnit")+"／"+v("rSession");
 
+  var savedMsg = "報名已儲存至中心資料庫，待本中心審核；寄送選項可作為通知備援。";
+  if (sb){
+    var ins = await sb.from("lecturer_applications").insert({
+      name:v("rName"), unit:v("rUnit"), title:v("rTitle")||null, contact_ext:v("rExt")||null,
+      line_id:lineId||null, email:v("rEmail")||null, apply_type:v("rApplyType"),
+      preferred_session:v("rSession"), backup_session:v("rBackup")||null,
+      article_title:v("rPaper")||null, journal:v("rJournal")||null,
+      article_url:v("rUrl")||null, note:v("rNote")||null
+    });
+    if (ins.error) savedMsg = "資料庫儲存失敗（" + ins.error.message + "），請務必使用下方寄送選項將報名寄至中心信箱。";
+  } else {
+    savedMsg = "資料庫連線未載入，請使用下方寄送選項將報名寄至中心信箱。";
+  }
   var result = document.getElementById("recruitResult");
-  result.innerHTML = '<span class="status-pill">尚未寄出</span>'
-    + "<h3>請選擇寄送方式，完成講師報名</h3>"
+  result.innerHTML = '<span class="status-pill">待本中心審核</span>'
+    + "<h3>講師報名已送出</h3><p>"+esc(savedMsg)+"</p>"
     + sendOptionsHtml(subject, mailBody, "複製報名內容")
-    + "<p>您填寫的資料仍保留在上方表單，不會被清空；如需修改，改完再按一次「下一步：選擇寄送方式」即可更新寄送內容。</p>"
+    + "<p>您填寫的資料仍保留在上方表單，不會被清空；如需修改，改完再按一次按鈕即可更新寄送內容（資料庫會新增一筆，請以信件註明更正）。</p>"
     + '<p class="summary-label">報名摘要（不含 LINE ID）</p>'
     + "<pre>"+esc(lines.join("\n"))+"</pre>";
   result.classList.add("show");
@@ -1454,7 +1723,7 @@ document.getElementById("yearChips").addEventListener("click", function(ev){
 });
 renderArticles();
 
-/* ---------- 交流討論區（公開摘要示意；詳細內容寄中心信箱） ---------- */
+/* ---------- 交流討論區（公開摘要存資料庫；詳細內容僅管理員可見） ---------- */
 var postSeq = 100, replySeq = 100;
 var posts = [
  {id:"p1", cat:"教育訓練合作與需求", demo:true, hidden:false, deleted:false, edited:false,
@@ -1479,17 +1748,15 @@ function showForumNotice(msg){
   el.textContent = msg; el.hidden = false;
 }
 function itemActions(kind, id, hidden, postId){
+  if (!adminMode) return "";
   var attrs = ' data-kind="'+kind+'" data-id="'+esc(id)+'"'
     + (postId ? ' data-post="'+esc(postId)+'"' : '');
-  return '<div class="item-actions">'
+  return '<div class="item-actions"><span class="admin-lbl">管理員</span>'
     + '<button type="button" class="abtn edit" data-item-action="edit"'+attrs+'>編輯</button>'
+    + (hidden
+        ? '<button type="button" class="abtn" data-item-action="show"'+attrs+'>恢復顯示</button>'
+        : '<button type="button" class="abtn" data-item-action="hide"'+attrs+'>隱藏</button>')
     + '<button type="button" class="abtn danger" data-item-action="delete"'+attrs+'>刪除</button>'
-    + (adminMode
-        ? '<span class="admin-lbl">管理員（示意）</span>'
-          + (hidden
-              ? '<button type="button" class="abtn" data-item-action="show"'+attrs+'>恢復顯示</button>'
-              : '<button type="button" class="abtn" data-item-action="hide"'+attrs+'>隱藏</button>')
-        : '')
     + '</div>';
 }
 var STD_CATS = ["教育訓練合作與需求", "預約各臨床AI提案"];
@@ -1568,7 +1835,7 @@ function replyFormHtml(postId){
     + '<span class="hint">方便中心聯繫確認；請勿填手機或私人電話。</span></div>'
     + '<div class="field full"><label>留言內容 <span class="req">*</span>'
     + '<textarea name="text" class="short" required placeholder="請留言…"></textarea></label></div>'
-    + '</div><p class="note">送出後留言會先加到本頁示意列表（未儲存），頁面並會提供寄送選項；'
+    + '</div><p class="note">送出後留言會儲存至中心資料庫並顯示於討論區，頁面也會提供寄送選項作為通知備援；'
     + '須在 Gmail／郵件程式按下寄送至 <strong>tsgh.dmc@gmail.com</strong>，中心才會收到。</p>'
     + '<div><button class="btn primary" type="submit">送出留言並選擇寄送方式</button></div></form></details>';
 }
@@ -1588,11 +1855,11 @@ function renderPosts(){
         + (r.edited ? ' <span class="pill edited">已編輯</span>' : '')
         + (r.hidden ? ' <span class="pill hidden-pill">已隱藏</span>' : '') + '</p>'
         + '<div class="who">'+esc(r.who)+(r.ext ? " · 分機："+esc(r.ext) : "")
-        + (r.demo ? " · 範例" : " · 示意留言，未儲存") + '</div>'
+        + (r.demo ? " · 範例" : "") + '</div>'
         + itemActions("reply", r.id, r.hidden, p.id) + '</div>';
     }).join("") + '</div>' : "";
     var head = '<div class="head"><span class="pill">'+esc(p.cat)+'</span>'
-      + (p.demo?'<span class="pill demo">範例</span>':'<span class="pill demo">示意新增 · 未儲存</span>')
+      + (p.demo?'<span class="pill demo">範例</span>':'')
       + '<span class="pill">急迫程度：'+esc(p.urgency)+'</span>'
       + (p.edited?'<span class="pill edited">已編輯</span>':'')
       + (p.hidden?'<span class="pill hidden-pill">已隱藏</span>':'') + '</div>';
@@ -1636,10 +1903,15 @@ document.getElementById("deleteModal").addEventListener("click", function(ev){
 document.addEventListener("keydown", function(ev){
   if (ev.key === "Escape" && !document.getElementById("deleteModal").hidden) closeDeleteModal();
 });
-document.getElementById("deleteConfirmBtn").addEventListener("click", function(){
+document.getElementById("deleteConfirmBtn").addEventListener("click", async function(){
   if (!deleteTarget) return;
   var t = deleteTarget;
   var item = findAdminItem(t.kind, t.id, t.postId);
+  if (item && item.dbId && sb){
+    var table = t.kind === "reply" ? "discussion_replies" : "discussion_posts";
+    var dr = await sb.from(table).update({status:"deleted", updated_at:new Date().toISOString()}).eq("id", item.dbId);
+    if (dr.error){ alert("刪除失敗：" + dr.error.message); return; }
+  }
   if (item) item.deleted = true;
   if (t.kind === "post" && editingPostId === t.id) editingPostId = null;
   if (t.kind === "reply" && editingReplyKey === t.postId + ":" + t.id) editingReplyKey = null;
@@ -1647,11 +1919,9 @@ document.getElementById("deleteConfirmBtn").addEventListener("click", function()
   document.getElementById("deleteModal").hidden = true;
   deleteTarget = null;
   renderPosts();
-  showForumNotice(t.kind === "reply"
-    ? "已刪除該則留言（僅目前頁面，重新整理後重置）。"
-    : "已刪除該則需求（僅目前頁面，重新整理後重置）。");
+  showForumNotice(t.kind === "reply" ? "已刪除該則留言。" : "已刪除該則需求。");
 });
-document.getElementById("postList").addEventListener("click", function(ev){
+document.getElementById("postList").addEventListener("click", async function(ev){
   var btn = ev.target.closest("[data-item-action]"); if (!btn) return;
   var act = btn.getAttribute("data-item-action"), kind = btn.getAttribute("data-kind"),
       id = btn.getAttribute("data-id"), postId = btn.getAttribute("data-post");
@@ -1673,6 +1943,12 @@ document.getElementById("postList").addEventListener("click", function(ev){
     openDeleteModal(kind, id, postId, btn);
   } else if (act === "hide" || act === "show"){
     var item = findAdminItem(kind, id, postId);
+    if (item && item.dbId && sb){
+      var table2 = kind === "reply" ? "discussion_replies" : "discussion_posts";
+      var hr = await sb.from(table2).update({status: act==="hide"?"hidden":"visible",
+        updated_at:new Date().toISOString()}).eq("id", item.dbId);
+      if (hr.error){ alert("更新失敗：" + hr.error.message); return; }
+    }
     if (item) item.hidden = act === "hide";
     renderPosts();
   }
@@ -1684,7 +1960,7 @@ document.getElementById("postList").addEventListener("change", function(ev){
   wrap.hidden = !other;
   wrap.querySelector("input").required = other;
 });
-document.getElementById("postList").addEventListener("submit", function(ev){
+document.getElementById("postList").addEventListener("submit", async function(ev){
   var editPostForm = ev.target.closest("[data-edit-post-form]");
   var editReplyForm = ev.target.closest("[data-edit-reply-form]");
   var form = ev.target.closest("[data-reply-form]");
@@ -1703,13 +1979,21 @@ document.getElementById("postList").addEventListener("submit", function(ev){
     p.ext = get("ext");
     p.when = get("when") ? "希望時間：" + get("when") : "";
     p.urgency = get("urgency") || "一般";
+    if (p.dbId && sb){
+      var up = await sb.from("discussion_posts").update({
+        category:p.cat, title:p.title, summary:p.summary, author_name:p.name,
+        author_unit:p.unit, contact_ext:p.ext||null,
+        preferred_time:get("when")||null, urgency:p.urgency,
+        updated_at:new Date().toISOString()}).eq("id", p.dbId);
+      if (up.error){ alert("儲存失敗：" + up.error.message); return; }
+    }
     p.edited = true;
     editingPostId = null;
     if (forumCat !== "全部" && forumCat !== p.cat) forumCat = "全部";
     renderPosts();
-    showForumNotice("已儲存變更至本頁示意列表，該則需求已標示「已編輯」；更新內容尚未寄出，請用下方寄送選項寄至中心信箱。");
+    showForumNotice("已儲存變更至資料庫，該則需求已標示「已編輯」；如需通知中心，可用下方寄送選項寄至中心信箱。");
     showForumSendBox("請選擇寄送方式，將更新內容寄至中心信箱",
-      "本頁公開內容已更新，但<strong>尚未寄出</strong>，也不會自動同步已寄出的詳細內容。"
+      "公開內容已更新並儲存至資料庫；通知郵件<strong>尚未寄出</strong>。"
       + "請擇一方式將更新後完整公開欄位寄至中心信箱，並在郵件中按下寄送。",
       "【AI 平台內容更新】" + p.cat + "：" + p.title,
       ["數位醫療中心您好，以下為平台需求的更新內容：", "",
@@ -1734,12 +2018,18 @@ document.getElementById("postList").addEventListener("submit", function(ev){
     r.who = String(fd2.get("who") || "").trim();
     r.ext = String(fd2.get("ext") || "").trim();
     r.text = String(fd2.get("text") || "").trim();
+    if (r.dbId && sb){
+      var up2 = await sb.from("discussion_replies").update({
+        author_name:r.who, contact_ext:r.ext||null, body:r.text,
+        updated_at:new Date().toISOString()}).eq("id", r.dbId);
+      if (up2.error){ alert("儲存失敗：" + up2.error.message); return; }
+    }
     r.edited = true;
     editingReplyKey = null;
     renderPosts();
-    showForumNotice("已儲存變更至本頁示意列表，該則留言已標示「已編輯」；更新內容尚未寄出，請用下方寄送選項寄至中心信箱。");
+    showForumNotice("已儲存變更至資料庫，該則留言已標示「已編輯」；如需通知中心，可用下方寄送選項寄至中心信箱。");
     showForumSendBox("請選擇寄送方式，將更新後的留言寄至中心信箱",
-      "本頁留言已更新，但<strong>尚未寄出</strong>。請擇一方式將更新後留言寄至中心信箱，並在郵件中按下寄送。",
+      "留言已更新並儲存至資料庫；通知郵件<strong>尚未寄出</strong>，可擇一方式寄至中心信箱。",
       "【AI 平台內容更新】留言：" + post2.title,
       ["數位醫療中心您好，以下為平台留言的更新內容：", "",
        "更新類型：討論留言",
@@ -1757,12 +2047,24 @@ document.getElementById("postList").addEventListener("submit", function(ev){
   var replyWho = String(fd3.get("who")||"").trim();
   var replyExt = String(fd3.get("ext")||"").trim();
   var replyText = String(fd3.get("text")||"").trim();
-  post.replies.push({id:"r"+(++replySeq), demo:false, hidden:false, deleted:false, edited:false,
-    who:replyWho, ext:replyExt, text:replyText});
+  var replySaved = true;
+  if (post.dbId && sb){
+    var ri = await sb.from("discussion_replies").insert({
+      post_id:post.dbId, author_name:replyWho, contact_ext:replyExt||null, body:replyText
+    }).select().single();
+    if (ri.error){ replySaved = false; alert("留言儲存失敗：" + ri.error.message + "，請改用寄送選項通知中心。"); }
+    else post.replies.push({id:ri.data.id, dbId:ri.data.id, demo:false, hidden:false,
+      deleted:false, edited:false, who:replyWho, ext:replyExt, text:replyText});
+  } else {
+    post.replies.push({id:"r"+(++replySeq), demo:false, hidden:false, deleted:false, edited:false,
+      who:replyWho, ext:replyExt, text:replyText});
+  }
   renderPosts();
-  showForumNotice("留言已新增至本頁示意列表（未儲存）；留言尚未寄出，請用下方寄送選項寄至中心信箱。");
+  showForumNotice(replySaved
+    ? "留言已儲存至資料庫；如需通知中心，可用下方寄送選項寄至中心信箱。"
+    : "留言未能儲存至資料庫，請用下方寄送選項寄至中心信箱。");
   showForumSendBox("請選擇寄送方式，將留言寄至中心信箱",
-    "留言已顯示於本頁示意列表，但<strong>尚未寄出</strong>。請擇一方式將留言寄至中心信箱，並在 Gmail／郵件程式中按下寄送，中心才會收到。",
+    "留言通知郵件<strong>尚未寄出</strong>；可擇一方式將留言寄至中心信箱作為通知備援。",
     "【AI 平台討論留言】" + post.cat + "：" + post.title,
     ["數位醫療中心您好，以下為平台討論區留言：", "",
      "原需求分類：" + post.cat,
@@ -1779,7 +2081,7 @@ pCat.addEventListener("change", function(){
   document.getElementById("pCatOther").required = other;
 });
 var submittedPostId = null; /* 同一次填寫重送時更新同一則公開摘要，不重複新增 */
-document.getElementById("postForm").addEventListener("submit", function(ev){
+document.getElementById("postForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
   var v = function(id){ return document.getElementById(id).value.trim(); };
   var cat = pCat.value === "__other" ? (v("pCatOther") || "其他需求") : pCat.value;
@@ -1788,13 +2090,32 @@ document.getElementById("postForm").addEventListener("submit", function(ev){
   /* 列表只新增／更新公開摘要，詳細內容絕不放入 posts */
   var existing = submittedPostId
     ? posts.filter(function(x){ return x.id === submittedPostId && !x.deleted; })[0] : null;
-  if (existing){
-    existing.cat = cat; existing.title = title; existing.summary = summary;
-    existing.name = v("pName"); existing.unit = v("pUnit"); existing.who = who;
-    existing.ext = ext;
-    existing.when = v("pWhen") ? "希望時間："+v("pWhen") : "";
-    existing.urgency = v("pUrgency"); existing.edited = true;
-  } else {
+  var dbSaved = false, dbError = "";
+  if (existing && existing.dbId){
+    dbSaved = true; /* 已儲存過：避免重複新增，修改請寄信通知或由管理員編輯 */
+  } else if (sb){
+    var pi = await sb.from("discussion_posts").insert({
+      category:cat, title:title, summary:summary, author_name:v("pName"),
+      author_unit:v("pUnit"), contact_ext:ext||null,
+      preferred_time:v("pWhen")||null, urgency:v("pUrgency")
+    }).select().single();
+    if (pi.error){ dbError = pi.error.message; }
+    else {
+      var di = await sb.from("requirement_details").insert({
+        post_id:pi.data.id, category:cat, title:title, author_name:v("pName"),
+        author_unit:v("pUnit"), contact_ext:ext||null,
+        preferred_time:v("pWhen")||null, urgency:v("pUrgency"),
+        summary:summary, detail:detail
+      });
+      if (di.error) dbError = di.error.message; else dbSaved = true;
+      submittedPostId = pi.data.id;
+      posts.unshift({id:pi.data.id, dbId:pi.data.id, cat:cat, demo:false, hidden:false,
+        deleted:false, edited:false, title:title, summary:summary, name:v("pName"),
+        unit:v("pUnit"), who:who, ext:ext,
+        when:v("pWhen") ? "希望時間："+v("pWhen") : "", urgency:v("pUrgency"), replies:[]});
+    }
+  }
+  if (!existing && !submittedPostId){
     submittedPostId = "p"+(++postSeq);
     posts.unshift({id:submittedPostId, cat:cat, demo:false, hidden:false, deleted:false, edited:false,
       title:title, summary:summary, name:v("pName"), unit:v("pUnit"), who:who, ext:ext,
@@ -1816,17 +2137,21 @@ document.getElementById("postForm").addEventListener("submit", function(ev){
   ].join("\n");
 
   var result = document.getElementById("postResult");
-  result.innerHTML = '<span class="status-pill">公開摘要已新增至上方列表（示意，未儲存）· 詳細內容尚未寄出</span>'
-    + "<h3>還差一步：請選擇寄送方式，將詳細內容寄至中心信箱</h3>"
-    + "<p>完整詳細內容<strong>未顯示於平台</strong>，也尚未寄出。請擇一方式寄送，並在 Gmail／郵件程式中按下寄送，中心才會收到。</p>"
+  result.innerHTML = '<span class="status-pill">'
+    + (dbSaved ? "需求已儲存至中心資料庫" : "資料庫儲存失敗，請寄信通知中心") + '</span>'
+    + "<h3>" + (dbSaved ? "需求已送出，可再寄送通知至中心信箱" : "請選擇寄送方式，將詳細內容寄至中心信箱") + "</h3>"
+    + "<p>完整詳細內容<strong>未顯示於平台</strong>，僅管理員可見。"
+    + (dbSaved ? "通知郵件尚未寄出，可擇一方式寄送作為備援。</p>"
+               : "儲存失敗原因：" + esc(dbError || "資料庫未載入") + "，請擇一方式寄送，並在 Gmail／郵件程式中按下寄送，中心才會收到。</p>")
     + sendOptionsHtml(subject, mailBody, "複製完整內容")
-    + "<p>您填寫的資料仍保留在上方表單，不會被清空；寄送失敗或需修改時，改完再按一次"
-    + "「新增公開摘要並選擇寄送方式」，公開摘要與寄送內容都會更新，不會重複新增一則。</p>";
+    + "<p>您填寫的資料仍保留在上方表單，不會被清空；重複按下不會重複新增公開摘要，"
+    + "如需修改已儲存內容，請寄信通知中心或由管理員編輯。</p>";
   result.classList.add("show");
   attachSendCopy(result, subject, mailBody, "複製完整內容");
   result.scrollIntoView({behavior:"smooth", block:"nearest"});
 });
 renderPosts();
+initSupabase();
 
 /* 討論區分類卡：預選分類並捲到新增需求表單（同頁操作） */
 document.querySelectorAll("[data-discuss-cat]").forEach(function(btn){
