@@ -511,7 +511,7 @@ main.home-main{padding-top:44px}
         <video id="recruitVideo" src="assets/lecturer-recruitment-18s-v3.mp4"
                poster="assets/lecturer-recruitment-poster-v3.jpg"
                width="1280" height="720"
-               autoplay muted loop playsinline controls preload="metadata"
+               autoplay muted loop playsinline controls preload="auto"
                aria-label="講師招募影片：感謝 115 年 AI 讀書會講師們，邀請你一起學習成長（18 秒）"></video>
         <figcaption class="video-credit">音樂：<a href="https://pixabay.com/music/upbeat-feel-good-upbeat-motivational-pop-312622/" target="_blank" rel="noopener noreferrer">Music by Music_for_Creators from Pixabay</a>（Pixabay Content License）</figcaption>
       </figure>
@@ -521,25 +521,102 @@ main.home-main{padding-top:44px}
   (function(){
     var v = document.getElementById("recruitVideo");
     if (!v) return;
+    /* 瀏覽器通常只允許靜音自動播放：明確設為靜音，使用者可用控制列開啟聲音 */
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    if ("playsInline" in v) v.playsInline = true;
     /* 尊重減少動態偏好：不自動播放，保留控制列與封面 */
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       v.removeAttribute("autoplay");
       v.pause();
       return;
     }
-    /* 影片離開畫面（捲動離開或切換到其他頁籤）時自動暫停，回到畫面再續播；
-       使用者自行按暫停則不強制恢復。 */
-    var autoPaused = false;
+    var homePage = document.getElementById("page-home");
+    var userPaused = false;       /* 使用者手動暫停後，本次瀏覽不再強制重播 */
+    var programmaticPause = false;
+    var hasBeenVisible = false;
+    var retryTimer = null;
+
+    function homeActive(){ return !homePage || !homePage.hidden; }
+    function inViewport(){
+      if (!homeActive()) return false;
+      var r = v.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var visible = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      return r.height > 0 && visible >= Math.min(r.height * 0.15, r.height);
+    }
+    function pauseByProgram(){
+      if (v.paused) return;
+      programmaticPause = true;
+      v.pause();
+      /* 若 pause 事件未觸發，避免旗標殘留誤判下一次手動暫停 */
+      setTimeout(function(){ programmaticPause = false; }, 350);
+    }
+    function tryPlay(force, isRetry){
+      if (userPaused || document.hidden || !homeActive()) return;
+      if (!force && !inViewport()) return;
+      if (!v.paused) return;
+      v.muted = true;
+      var p;
+      try { p = v.play(); } catch (e) { p = null; }
+      if (p && p.catch){
+        p.catch(function(){
+          /* 第一次被瀏覽器拒絕時，短暫延遲後只重試一次，不無限重試 */
+          if (isRetry || retryTimer || userPaused) return;
+          retryTimer = setTimeout(function(){
+            retryTimer = null;
+            tryPlay(force, true);
+          }, 600);
+        });
+      }
+    }
+
+    v.addEventListener("pause", function(){
+      if (programmaticPause){ programmaticPause = false; return; }
+      if (!v.ended) userPaused = true;
+    });
+    v.addEventListener("play", function(){
+      programmaticPause = false;
+      userPaused = false;
+    });
+
+    /* 一進入首頁就自動播放：立即、DOMContentLoaded 與 canplay 各嘗試一次 */
+    tryPlay(true, false);
+    if (document.readyState === "loading"){
+      document.addEventListener("DOMContentLoaded", function(){ tryPlay(true, false); });
+    }
+    v.addEventListener("canplay", function(){ tryPlay(true, false); }, {once: true});
+    window.addEventListener("pageshow", function(){ tryPlay(false, false); });
+
+    /* 捲離可視範圍自動暫停，捲回來自動續播（手動暫停除外）。
+       首次載入尚未捲到影片時不暫停，讓自動播放先啟動。 */
     if ("IntersectionObserver" in window){
       new IntersectionObserver(function(entries){
         var e = entries[0];
-        if (!e.isIntersecting && !v.paused){ autoPaused = true; v.pause(); }
-        else if (e.isIntersecting && autoPaused){
-          autoPaused = false;
-          var p = v.play(); if (p && p.catch) p.catch(function(){});
+        if (e.isIntersecting){
+          hasBeenVisible = true;
+          tryPlay(true, false);
+        } else if (hasBeenVisible){
+          pauseByProgram();
         }
       }, {threshold: 0.15}).observe(v);
     }
+
+    /* 切到其他頁籤暫停；切回首頁且影片可見時續播 */
+    if (homePage && "MutationObserver" in window){
+      new MutationObserver(function(){
+        if (!homeActive()) pauseByProgram();
+        else if (window.requestAnimationFrame) requestAnimationFrame(function(){ tryPlay(false, false); });
+        else tryPlay(false, false);
+      }).observe(homePage, {attributes: true, attributeFilter: ["hidden"]});
+    }
+
+    /* 切換瀏覽器分頁／回到前景 */
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden) pauseByProgram();
+      else tryPlay(false, false);
+    });
   })();
   </script>
 
