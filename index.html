@@ -608,7 +608,8 @@ main.home-main{padding-top:44px}
     <div class="sec-head"><h2>講師徵招</h2><span class="sub">邀請本院醫師擔任 AI 醫療高級期刊文章導讀講師</span></div>
     <div class="rule"></div>
     <form class="form-card" id="recruitForm">
-      <p class="callout">可自訂高級期刊文章，經本中心審核後即可分享；可先挑選希望場次，文章或場次亦可先列候補。</p>
+      <p class="callout">可自訂高級期刊文章，經本中心審核後即可分享；可先挑選希望場次，文章或場次亦可先列候補。
+        送出後將開啟您的郵件程式，報名內容寄至中心信箱 <strong>tsgh.dmc@gmail.com</strong>，請在郵件程式中按下寄送，中心才會收到。</p>
       <p id="recruitPreselect" aria-live="polite" hidden></p>
       <div class="grid2">
         <div class="field"><label for="rName">姓名 <span class="req">*</span></label>
@@ -620,6 +621,9 @@ main.home-main{padding-top:44px}
         <div class="field"><label for="rExt">聯繫分機（建議填寫）</label>
           <input id="rExt" inputmode="numeric" maxlength="12" placeholder="例：12345">
           <span class="hint">方便中心聯繫確認場次與審核結果；請勿填手機或私人電話。</span></div>
+        <div class="field"><label for="rLineId">LINE ID（選填）</label>
+          <input id="rLineId" autocomplete="off" placeholder="例：your_line_id">
+          <span class="hint">僅供數位醫療中心聯繫，不會對外公開顯示。</span></div>
         <div class="field"><label for="rEmail">Email（選填）</label>
           <input id="rEmail" type="email" placeholder="name@tsgh.ndmctsgh.edu.tw"></div>
         <div class="field"><label for="rApplyType">申請方式 <span class="req">*</span></label>
@@ -642,8 +646,9 @@ main.home-main{padding-top:44px}
         <div class="field full"><label for="rNote">備註</label>
           <textarea id="rNote" placeholder="其他想讓中心知道的事項，例如文章候補說明、可配合的其他日期"></textarea></div>
       </div>
-      <p class="note">示意版表單：送出後僅在本頁顯示填寫摘要與「待本中心審核」狀態，不會儲存或傳送資料。正式上線後將串接中心審核流程。</p>
-      <button class="btn coral" type="submit">送出講師意願（示意）</button>
+      <p class="note">送出後會開啟您的郵件程式並預填收件人 tsgh.dmc@gmail.com、主旨與完整報名內容，請確認後按下寄送，中心才會收到；
+        本頁顯示的「待本中心審核」摘要不含 LINE ID，LINE ID 只會出現在寄給中心的信件內容中，不會對外公開。</p>
+      <button class="btn coral" type="submit">送出講師意願並寄送至中心信箱</button>
       <div class="result" id="recruitResult" aria-live="polite"></div>
     </form>
   </section>
@@ -1008,6 +1013,8 @@ document.getElementById("recruitForm").addEventListener("submit", function(ev){
     rBackup.setCustomValidity("候補場次請勿與希望場次相同，請改選其他場次或不指定。");
     rBackup.reportValidity(); return;
   }
+  var lineId = v("rLineId");
+  /* 本頁摘要：不含 LINE ID，LINE ID 不顯示於平台任何公開位置 */
   var lines = [
     "申請方式："+v("rApplyType"),
     "姓名："+v("rName"), "單位／科別："+v("rUnit"), "職稱："+(v("rTitle")||"—"),
@@ -1017,8 +1024,51 @@ document.getElementById("recruitForm").addEventListener("submit", function(ev){
     "文章連結或 DOI："+(v("rUrl")||"—"), "備註："+(v("rNote")||"—"),
     "審核狀態：待本中心審核（自訂文章經審核後即可分享）"
   ];
-  showResult(document.getElementById("recruitResult"),
-    "已收到您的講師意願（示意版，未儲存）", lines, "待本中心審核");
+  /* 寄給中心的完整內容：LINE ID 有填才列，且只出現在信件／複製內容中 */
+  var mailLines = [
+    "數位醫療中心您好，以下為 AI 讀書會講師報名內容：", "",
+    "姓名："+v("rName"),
+    "單位／科別："+v("rUnit"),
+    "職稱："+(v("rTitle")||"—"),
+    "聯繫分機："+(v("rExt")||"未填")
+  ];
+  if (lineId) mailLines.push("LINE ID："+lineId+"（僅供中心聯繫，請勿對外公開）");
+  mailLines.push(
+    "Email："+(v("rEmail")||"—"),
+    "申請方式："+v("rApplyType"),
+    "希望場次："+v("rSession"),
+    "候補場次："+(v("rBackup")||"不指定"),
+    "自訂文章標題："+(v("rPaper")||"待訂（先列候補）"),
+    "期刊："+(v("rJournal")||"—"),
+    "文章連結或 DOI："+(v("rUrl")||"—"),
+    "備註："+(v("rNote")||"—"), "",
+    "審核狀態：待本中心審核（自訂文章經審核後即可分享）"
+  );
+  var mailBody = mailLines.join("\n");
+  var subject = "【AI 讀書會講師報名】"+v("rName")+"／"+v("rUnit")+"／"+v("rSession");
+  var mailto = "mailto:tsgh.dmc@gmail.com"
+    + "?subject=" + encodeURIComponent(subject)
+    + "&body=" + encodeURIComponent(mailBody);
+
+  var result = document.getElementById("recruitResult");
+  result.innerHTML = '<span class="status-pill">待本中心審核</span>'
+    + "<h3>還差一步：寄送報名內容至中心信箱</h3>"
+    + "<p>報名內容<strong>尚未寄出</strong>。送出後會開啟您的郵件程式（已預填收件人 tsgh.dmc@gmail.com、主旨與完整內容），"
+    + "請確認後<strong>按下寄送</strong>，中心才會收到。若郵件程式未開啟，可點下方按鈕重試，"
+    + "或先複製報名內容，再自行寄至 tsgh.dmc@gmail.com。下方摘要不含 LINE ID。</p>"
+    + "<pre>"+esc(lines.join("\n"))+"</pre>"
+    + '<div class="actions"><a class="btn coral" data-mail-send href="'+esc(mailto)+'">開啟郵件寄送</a>'
+    + '<button class="btn ghost" type="button" data-copy-recruit>複製報名內容</button></div>';
+  result.classList.add("show");
+  result.querySelector("[data-copy-recruit]").addEventListener("click", function(){
+    var btn = this;
+    if (navigator.clipboard) navigator.clipboard.writeText(mailBody).then(function(){
+      btn.textContent = "已複製"; setTimeout(function(){btn.textContent="複製報名內容";},1600);
+    });
+  });
+  result.scrollIntoView({behavior:"smooth", block:"nearest"});
+  /* 開啟填寫者的郵件程式；上方備援按鈕保留，供未成功開啟時重試 */
+  result.querySelector("[data-mail-send]").click();
 });
 
 /* ---------- 歷年文章庫（試算表 113–116 年） ---------- */
