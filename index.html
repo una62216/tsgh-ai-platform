@@ -354,7 +354,8 @@ section{margin:0 0 72px;scroll-margin-top:84px}
   .admin-login .pw-wrap{flex:1 1 120px;max-width:180px}
 }
 @media (max-width:520px){
-  #adminBar{padding:12px 14px;border-radius:18px}
+  #adminBar{padding:14px;border-radius:18px;margin-top:12px;gap:10px}
+  #adminBar .txt{flex:1 1 100%;font-size:.88rem;line-height:1.55}
   .admin-login{display:grid;grid-template-columns:minmax(0,1fr);
     width:100%;max-width:340px;justify-content:start}
   .admin-login input{padding:9px 12px;font-size:16px}
@@ -363,6 +364,7 @@ section{margin:0 0 72px;scroll-margin-top:84px}
   .admin-login #adminPassword{width:100%;padding-right:40px}
   .admin-login .admin-toggle{justify-self:start;padding:8px 18px;min-height:40px}
 }
+.admin-bar [hidden]{display:none!important}
 .admin-private{flex:1 1 100%;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .admin-bar.is-admin{background:var(--btn-solid);border:1.5px solid var(--btn-solid);color:#fff}
 .admin-bar.is-admin .txt{color:#E6E7FA}
