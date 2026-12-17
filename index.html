@@ -331,8 +331,9 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 
 /* 管理員登入（正式版） */
 .admin-login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:0 1 auto;min-width:0}
-.admin-login input{padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);caret-color:var(--indigo);font:inherit;min-width:0;box-sizing:border-box}
-.admin-login input::placeholder{color:var(--muted);opacity:1}
+.admin-login input{padding:9px 12px;border:1.5px solid #C9CBF0;border-radius:12px;background:#ffffff;color:#000000;-webkit-text-fill-color:#000000;caret-color:#000000;font:inherit;font-weight:500;min-width:0;box-sizing:border-box}
+.admin-login input::placeholder{color:#555555;-webkit-text-fill-color:#555555;opacity:1}
+.admin-login input:-webkit-autofill{-webkit-text-fill-color:#000000;-webkit-box-shadow:0 0 0 1000px #ffffff inset;box-shadow:0 0 0 1000px #ffffff inset}
 .admin-login input:focus{outline:2.5px solid var(--indigo);outline-offset:1px;border-color:var(--indigo)}
 .admin-login input[type=email]{flex:1 1 170px;width:170px;max-width:210px}
 .admin-login .pw-wrap{position:relative;flex:1 1 130px;width:130px;max-width:160px;min-width:0}
