@@ -332,7 +332,18 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 /* 管理員登入（正式版） */
 .admin-login{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .admin-login input{padding:9px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;font:inherit}
-.admin-private{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.admin-private{flex:1 1 100%;margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.admin-bar.is-admin{background:var(--btn-solid);border:1.5px solid var(--btn-solid);color:#fff}
+.admin-bar.is-admin .txt{color:#E6E7FA}
+.admin-bar.is-admin .txt strong{color:#fff;font-size:1.02rem}
+.admin-bar.is-admin .admin-private{border-top-color:rgba(255,255,255,.35);color:var(--ink)}
+.admin-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.admin-quick button{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;
+  border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer;min-height:40px;font:inherit;font-size:.9rem}
+.admin-quick button:hover{background:rgba(255,255,255,.16)}
+.admin-count{display:inline-block;background:var(--coral);color:#fff;border-radius:999px;
+  padding:1px 11px;font-size:.85rem;font-weight:900;margin-left:8px;vertical-align:2px}
+.admin-bar.is-admin .admin-toggle{background:#fff;color:var(--indigo-deep);border-color:#fff}
 .admin-private h3{margin:10px 0 8px}
 .private-item{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--surface)}
 .private-item pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:6px 0}
@@ -510,19 +521,26 @@ main.home-main{padding-top:44px}
   </div>
 </header>
 
-<div class="wrap" id="adminBarWrap" hidden>
-  <div class="admin-bar">
-    <div class="txt"><strong>管理員登入</strong>：<span id="adminStatus">未登入。一般訪客可瀏覽與送出表單；資料儲存於中心資料庫，LINE ID 與需求詳細內容僅管理員可見。</span></div>
+<div class="wrap" id="adminBarWrap">
+  <div class="admin-bar" id="adminBar">
+    <div class="txt"><strong id="adminBarTitle">管理員登入</strong>：<span id="adminStatus">未登入。一般訪客可瀏覽與送出表單；資料儲存於中心資料庫，LINE ID 與需求詳細內容僅管理員可見。</span></div>
     <form class="admin-login" id="adminLoginForm">
       <input type="email" id="adminEmail" placeholder="管理員信箱" autocomplete="username" required>
       <input type="password" id="adminPassword" placeholder="管理員密碼" autocomplete="current-password" required>
       <button type="submit" class="admin-toggle">管理員登入</button>
     </form>
+    <div class="admin-quick" id="adminQuickLinks" hidden>
+      <button type="button" data-admin-goto="lecturer-list">講師報名清單<span id="quickLecturerCount"></span></button>
+      <button type="button" data-admin-goto="requirement-list">提需求詳細清單<span id="quickRequirementCount"></span></button>
+      <button type="button" data-admin-goto="discussion">討論管理</button>
+      <button type="button" data-admin-goto="library">文章管理</button>
+    </div>
+    <button type="button" class="admin-toggle" id="adminSetPasswordBtn" hidden>設定管理員密碼</button>
     <button type="button" class="admin-toggle" id="adminLogout" hidden>登出管理員</button>
     <div class="admin-private" id="adminPrivate" hidden>
-      <h3>講師報名清單（僅管理員）</h3>
+      <h3 id="privateLecturerHeading">講師報名清單（僅管理員可見）<span class="admin-count" id="privateLecturerCount">載入中</span></h3>
       <div id="privateLecturerList"><p class="note">載入中…</p></div>
-      <h3>提需求詳細清單（僅管理員）</h3>
+      <h3 id="privateRequirementHeading">提需求詳細清單（僅管理員可見）<span class="admin-count" id="privateRequirementCount">載入中</span></h3>
       <div id="privateRequirementList"><p class="note">載入中…</p></div>
     </div>
   </div>
@@ -1047,7 +1065,7 @@ main.home-main{padding-top:44px}
       else links[j].removeAttribute("aria-current");
     }
     var adminWrap = document.getElementById("adminBarWrap");
-    if (adminWrap) adminWrap.hidden = !(page === "library" || page === "discussion" || page === "lecturer");
+    if (adminWrap) adminWrap.hidden = false; /* 管理員狀態列所有頁面可見 */
     document.title = PAGE_TITLES[page];
     if (scrollTop){
       var root = document.documentElement;
@@ -1141,6 +1159,7 @@ var SUPABASE_URL = "https://eqzijrfedpdmydddzhuq.supabase.co";
 var SUPABASE_KEY = "sb_publishable_3QS9bnV_zA4lM6kGeSdXaA_YX8JXyTv";
 var sb = (window.supabase && window.supabase.createClient)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+var PASSWORD_SETUP_NEEDED = /type=(invite|recovery)/.test(location.hash || "") || /type=(invite|recovery)/.test(location.search || "");
 var adminMode = false;
 var currentUser = null;
 var pendingDelete = null;
@@ -1153,7 +1172,7 @@ function adminActions(kind, id, hidden, postId){
       + '<button type="button" class="abtn danger confirm" data-admin="confirm-delete"'+attrs+'>確認刪除</button>'
       + '<button type="button" class="abtn" data-admin="cancel-delete"'+attrs+'>取消</button></div>';
   }
-  return '<div class="admin-actions"><span class="lbl">管理員</span>'
+  return '<div class="admin-actions"><span class="lbl">管理員控制：</span>'
     + (hidden
         ? '<button type="button" class="abtn" data-admin="show"'+attrs+'>恢復顯示</button>'
         : '<button type="button" class="abtn" data-admin="hide"'+attrs+'>隱藏</button>')
@@ -1200,19 +1219,35 @@ async function handleAdminClick(ev){
   return true;
 }
 function setAdminUI(){
+  var bar = document.getElementById("adminBar");
+  var title = document.getElementById("adminBarTitle");
   var status = document.getElementById("adminStatus");
   var form = document.getElementById("adminLoginForm");
   var logout = document.getElementById("adminLogout");
   var priv = document.getElementById("adminPrivate");
+  var quick = document.getElementById("adminQuickLinks");
+  var setpw = document.getElementById("adminSetPasswordBtn");
+  var pwSet = false;
+  try { pwSet = currentUser && localStorage.getItem("tsgh-admin-pw-set") === currentUser.email; } catch(e){}
   if (adminMode && currentUser){
-    status.textContent = "已登入管理員：" + currentUser.email + "。可隱藏／恢復／刪除／編輯內容，並查看下方私密清單。";
-    form.hidden = true; logout.hidden = false; priv.hidden = false;
+    bar.classList.add("is-admin");
+    title.textContent = "管理員模式";
+    status.textContent = currentUser.email + " 已登入。下方可查看講師報名與提需求詳細清單；文章庫與討論區每則內容下方有「管理員控制」可編輯／隱藏／恢復／刪除。";
+    form.hidden = true; logout.hidden = false; priv.hidden = false; quick.hidden = false;
+    setpw.hidden = !!pwSet;
+    if (!pwSet) setpw.textContent = "設定管理員密碼（若尚未設定）";
   } else if (currentUser){
+    bar.classList.remove("is-admin");
+    title.textContent = "管理員登入";
     status.textContent = "已登入 " + currentUser.email + "，但此帳號不是管理員，無法使用管理功能。";
-    form.hidden = true; logout.hidden = false; priv.hidden = true;
+    form.hidden = true; logout.hidden = false; priv.hidden = true; quick.hidden = true;
+    setpw.hidden = !!pwSet;
   } else {
+    bar.classList.remove("is-admin");
+    title.textContent = "管理員登入";
     status.textContent = "未登入。一般訪客可瀏覽與送出表單；資料儲存於中心資料庫，LINE ID 與需求詳細內容僅管理員可見。";
-    form.hidden = false; logout.hidden = true; priv.hidden = true;
+    form.hidden = false; logout.hidden = true; priv.hidden = true; quick.hidden = true;
+    setpw.hidden = true;
   }
 }
 async function refreshAdminState(session){
@@ -1233,8 +1268,14 @@ async function loadPrivateLists(){
   var req = await sb.from("requirement_details").select("*").order("created_at", {ascending:false});
   var lecEl = document.getElementById("privateLecturerList");
   var reqEl = document.getElementById("privateRequirementList");
+  var lecCount = lec.error ? "載入失敗" : lec.data.length + " 筆";
+  var reqCount = req.error ? "載入失敗" : req.data.length + " 筆";
+  document.getElementById("privateLecturerCount").textContent = lecCount;
+  document.getElementById("privateRequirementCount").textContent = reqCount;
+  document.getElementById("quickLecturerCount").textContent = lec.error ? "" : "（" + lec.data.length + "）";
+  document.getElementById("quickRequirementCount").textContent = req.error ? "" : "（" + req.data.length + "）";
   if (lec.error) lecEl.innerHTML = '<p class="note">載入失敗：'+esc(lec.error.message)+'</p>';
-  else if (!lec.data.length) lecEl.innerHTML = '<p class="note">尚無講師報名。</p>';
+  else if (!lec.data.length) lecEl.innerHTML = '<p class="note">目前 0 筆講師報名。有人送出講師徵招表單後，會出現在這裡（訪客看不到）。</p>';
   else lecEl.innerHTML = lec.data.map(function(a){
     var opts = ["待本中心審核","已核准","列候補","不採用"].map(function(o){
       return '<option'+(a.review_status===o?" selected":"")+'>'+o+'</option>';}).join("");
@@ -1248,7 +1289,7 @@ async function loadPrivateLists(){
       + '<button type="button" class="abtn danger" data-private-delete="lecturer_applications:'+esc(a.id)+'">刪除</button></div></div>';
   }).join("");
   if (req.error) reqEl.innerHTML = '<p class="note">載入失敗：'+esc(req.error.message)+'</p>';
-  else if (!req.data.length) reqEl.innerHTML = '<p class="note">尚無提需求詳細內容。</p>';
+  else if (!req.data.length) reqEl.innerHTML = '<p class="note">目前 0 筆提需求詳細內容。有人送出需求後，完整內容會出現在這裡（訪客只看得到公開摘要）。</p>';
   else reqEl.innerHTML = req.data.map(function(a){
     var opts = ["待處理","處理中","已完成"].map(function(o){
       return '<option'+(a.handling_status===o?" selected":"")+'>'+o+'</option>';}).join("");
@@ -1274,6 +1315,21 @@ document.getElementById("adminPrivate").addEventListener("click", async function
   var r = await sb.from(parts[0]).delete().eq("id", parts[1]);
   if (r.error) alert("刪除失敗：" + r.error.message); else loadPrivateLists();
 });
+document.getElementById("adminQuickLinks").addEventListener("click", function(ev){
+  var btn = ev.target.closest("[data-admin-goto]"); if(!btn) return;
+  var target = btn.getAttribute("data-admin-goto");
+  if (target === "discussion" || target === "library"){
+    if (window.navigateToPage) window.navigateToPage(target);
+    return;
+  }
+  var el = document.getElementById(target === "lecturer-list" ? "privateLecturerHeading" : "privateRequirementHeading");
+  if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
+});
+document.getElementById("adminSetPasswordBtn").addEventListener("click", function(){
+  document.getElementById("setPasswordStatus").textContent = "";
+  document.getElementById("setPasswordModal").hidden = false;
+  document.getElementById("newPassword").focus();
+});
 document.getElementById("adminLoginForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
   if (!sb){ alert("資料庫連線未載入，請重新整理頁面。"); return; }
@@ -1293,8 +1349,7 @@ document.getElementById("adminLogout").addEventListener("click", async function(
 });
 /* 邀請／重設密碼：URL 帶 type=invite 或 type=recovery 時顯示設定密碼 */
 function checkPasswordSetup(){
-  var h = location.hash || "", q = location.search || "";
-  if (/type=(invite|recovery)/.test(h) || /type=(invite|recovery)/.test(q)){
+  if (PASSWORD_SETUP_NEEDED){
     document.getElementById("setPasswordModal").hidden = false;
   }
 }
@@ -1308,10 +1363,18 @@ document.getElementById("setPasswordForm").addEventListener("submit", async func
   status.textContent = "設定中…";
   var r = await sb.auth.updateUser({password: pw});
   if (r.error){ status.textContent = "設定失敗：" + r.error.message + "（邀請連結可能已過期，請聯繫中心重新寄送。）"; return; }
-  status.textContent = "密碼設定完成。請至「歷年文章庫」或「雙向交流討論區」頁面上方，用管理員信箱與新密碼登入。";
   var sess = await sb.auth.getSession();
+  try {
+    if (sess.data.session && sess.data.session.user)
+      localStorage.setItem("tsgh-admin-pw-set", sess.data.session.user.email);
+  } catch(e){}
+  PASSWORD_SETUP_NEEDED = false;
   await refreshAdminState(sess.data.session);
-  setTimeout(function(){ document.getElementById("setPasswordModal").hidden = true; }, 3500);
+  await loadPostsFromDb();
+  status.textContent = adminMode
+    ? "密碼設定完成，您已以管理員身分登入。頁面頂部紫色「管理員模式」狀態列即為管理員權限。"
+    : "密碼設定完成。請用管理員信箱與新密碼登入。";
+  setTimeout(function(){ document.getElementById("setPasswordModal").hidden = true; }, 2500);
 });
 async function loadPostsFromDb(){
   if (!sb) return false;
@@ -1751,7 +1814,7 @@ function itemActions(kind, id, hidden, postId){
   if (!adminMode) return "";
   var attrs = ' data-kind="'+kind+'" data-id="'+esc(id)+'"'
     + (postId ? ' data-post="'+esc(postId)+'"' : '');
-  return '<div class="item-actions"><span class="admin-lbl">管理員</span>'
+  return '<div class="item-actions"><span class="admin-lbl">管理員控制：</span>'
     + '<button type="button" class="abtn edit" data-item-action="edit"'+attrs+'>編輯</button>'
     + (hidden
         ? '<button type="button" class="abtn" data-item-action="show"'+attrs+'>恢復顯示</button>'
