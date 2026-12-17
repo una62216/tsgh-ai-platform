@@ -223,6 +223,16 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 #recruitResult .send-status{margin:0 0 14px;font-weight:700}
 #recruitResult .send-status:empty{display:none}
 #recruitResult .summary-label{margin:0 0 6px;font-weight:900}
+/* 統一寄送選項（講師／提需求／留言／內容更新共用） */
+.result .send-steps{margin:0 0 14px;padding-left:1.4em;line-height:1.75}
+.result .send-steps li{margin:2px 0}
+.result .recipient{margin:0 0 14px;font-weight:900;overflow-wrap:anywhere}
+.result .actions .btn{flex:1 1 190px;text-align:center}
+.result .send-status{margin:0 0 14px;font-weight:700}
+.result .send-status:empty{display:none}
+.result .send-note{margin:0 0 6px}
+#forumSendBox{margin:0 0 18px}
+#forumSendBox .close-row{display:flex;justify-content:flex-end;margin-top:10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .field{display:grid;gap:6px}
 .field[hidden]{display:none}
@@ -865,15 +875,17 @@ main.home-main{padding-top:44px}
 
     <div class="tools" id="forumChips" role="group" aria-label="依分類篩選貼文"></div>
     <p class="note forum-note">每則留言／需求卡片可直接點「編輯」修改公開內容，或點「刪除」移除（刪除前會跳出確認）。
-      示意版的編輯／刪除只作用於目前頁面，<strong>重新整理後即重置</strong>，不會儲存。</p>
+      示意版的編輯／刪除只作用於目前頁面，<strong>重新整理後即重置</strong>，不會儲存。
+      留言或編輯儲存後，頁面會提供寄送選項；須在 Gmail／郵件程式<strong>按下寄送</strong>，中心才會收到，網站不會自動寄信。</p>
     <div class="forum-notice" id="forumNotice" aria-live="polite" hidden></div>
+    <div class="result" id="forumSendBox" aria-live="polite"></div>
     <div class="posts" id="postList"></div>
 
     <form class="form-card" id="postForm">
       <h3 style="margin-top:0">新增需求</h3>
       <p class="callout light">送出後，討論區列表<strong>只會顯示公開摘要</strong>、分類、姓名／單位與聯繫分機；
-        完整詳細內容<strong>不會顯示於平台</strong>，將透過您的郵件程式寄送至中心信箱
-        <strong>tsgh.dmc@gmail.com</strong>（需在郵件程式中按下寄送，中心才會收到）。</p>
+        完整詳細內容<strong>不會顯示於平台</strong>。頁面會產生三種寄送方式（Gmail、郵件程式、複製完整內容），
+        請擇一將完整內容寄至中心信箱 <strong>tsgh.dmc@gmail.com</strong>，並在郵件中按下寄送，中心才會收到。</p>
       <div class="grid2">
         <div class="field"><label for="pCat">需求分類 <span class="req">*</span></label>
           <select id="pCat" required>
@@ -902,10 +914,11 @@ main.home-main{padding-top:44px}
         <div class="field full"><label for="pDetail">完整詳細內容（不顯示於平台） <span class="req">*</span></label>
           <textarea id="pDetail" class="long" required
             placeholder="請完整描述背景、希望中心協助的事項、預期成果與其他細節。此內容只會出現在寄往 tsgh.dmc@gmail.com 的郵件中，不會顯示於平台列表。"></textarea>
-          <span class="hint">送出後會開啟您的郵件程式並預填內容，請確認後按下寄送，中心才會收到詳細內容。</span></div>
+          <span class="hint">送出後請選擇寄送方式（建議優先使用 Gmail），確認預填內容後按下寄送，中心才會收到詳細內容。</span></div>
       </div>
-      <p class="note">示意版：公開摘要僅顯示於本頁（重新整理後消失），不會儲存；詳細內容不會自動寄出，須由您在郵件程式中按下寄送。</p>
-      <button class="btn coral" type="submit">新增公開摘要並準備寄送詳細內容</button>
+      <p class="note">示意版：公開摘要僅顯示於本頁（重新整理後消失），不會儲存；詳細內容不會自動寄出，
+        須由您在 Gmail／郵件程式中按下寄送。按下按鈕不會清空您填寫的資料，寄送失敗時可修改後再按一次更新寄送內容。</p>
+      <button class="btn coral" type="submit">新增公開摘要並選擇寄送方式</button>
       <div class="result" id="postResult" aria-live="polite"></div>
     </form>
 
@@ -1166,6 +1179,96 @@ function showResult(el, title, lines, status){
   el.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 
+
+/* ---------- 統一寄送路徑（所有送出型表單共用） ----------
+   靜態網站不能自動寄信：每種表單都產生三種由填寫者親自點選的方式——
+   1) Gmail（新分頁預填收件人／主旨／完整內容，不依賴本機郵件程式，優先建議）
+   2) 郵件程式（mailto:）
+   3) 複製完整內容（含收件人與主旨，clipboard 失敗時有 fallback 與狀態提示）
+   主旨與內文一律 encodeURIComponent，中文、換行與 & ? # + 等特殊字元都能完整帶入；
+   收件人一律 tsgh.dmc@gmail.com。自動觸發 mailto 在未設定預設郵件程式的裝置上
+   會無聲失敗、讓人誤以為已寄出，因此不自動開啟，須由填寫者點選並按下寄送。 */
+var MAIL_RECIPIENT = "tsgh.dmc@gmail.com";
+function mailLinks(subject, body){
+  return {
+    gmailUrl: "https://mail.google.com/mail/?view=cm&fs=1"
+      + "&to=" + encodeURIComponent(MAIL_RECIPIENT)
+      + "&su=" + encodeURIComponent(subject)
+      + "&body=" + encodeURIComponent(body),
+    mailto: "mailto:" + MAIL_RECIPIENT
+      + "?subject=" + encodeURIComponent(subject)
+      + "&body=" + encodeURIComponent(body),
+    copyText: "收件人：" + MAIL_RECIPIENT + "\n主旨：" + subject + "\n\n" + body
+  };
+}
+function sendOptionsHtml(subject, body, copyLabel){
+  var links = mailLinks(subject, body);
+  return '<ol class="send-steps">'
+    + "<li>點選下方任一種寄送方式（建議優先使用 Gmail，不需設定本機郵件程式）。</li>"
+    + "<li>確認收件人、主旨與內容已預先填好。</li>"
+    + "<li>在 Gmail 或郵件程式中<strong>按下寄送</strong>，中心才會收到。</li>"
+    + "</ol>"
+    + '<p class="recipient">收件信箱：' + esc(MAIL_RECIPIENT) + "</p>"
+    + '<div class="actions">'
+    + '<a class="btn coral" data-gmail-send href="'+esc(links.gmailUrl)+'" target="_blank" rel="noopener noreferrer">用 Gmail 寄送</a>'
+    + '<a class="btn ghost" data-mail-send href="'+esc(links.mailto)+'">用郵件程式寄送</a>'
+    + '<button class="btn ghost" type="button" data-copy-send>'+esc(copyLabel)+'</button>'
+    + "</div>"
+    + '<p class="send-status" data-copy-status aria-live="polite"></p>'
+    + '<p class="send-note">若點選「用郵件程式寄送」沒有任何反應，代表這台裝置尚未設定預設郵件程式，'
+    + "請改按「用 Gmail 寄送」，或按「"+esc(copyLabel)+"」後自行寄至 " + esc(MAIL_RECIPIENT) + "。</p>";
+}
+function attachSendCopy(container, subject, body, copyLabel){
+  var btn = container.querySelector("[data-copy-send]");
+  if (!btn) return;
+  var copyText = mailLinks(subject, body).copyText;
+  btn.addEventListener("click", function(){
+    var status = container.querySelector("[data-copy-status]");
+    function copied(){
+      btn.textContent = "已複製";
+      if (status) status.textContent = "已複製完整內容（含收件人與主旨）。請開啟您的郵件，貼上後寄至 " + MAIL_RECIPIENT + "，並按下寄送。";
+      setTimeout(function(){ btn.textContent = copyLabel; }, 2400);
+    }
+    function copyFailed(){
+      if (status) status.textContent = "複製失敗，請改按「用 Gmail 寄送」或「用郵件程式寄送」；"
+        + "或自行寄信至 " + MAIL_RECIPIENT + "，並將表單內容貼入信件。";
+    }
+    function fallbackCopy(){
+      var ta = document.createElement("textarea");
+      ta.value = copyText;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) copied(); else copyFailed();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyText).then(copied, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+}
+/* 討論區留言／編輯更新的寄送選項顯示於全域通知區下方 */
+function showForumSendBox(title, intro, subject, body, copyLabel){
+  var box = document.getElementById("forumSendBox");
+  box.innerHTML = '<span class="status-pill">尚未寄出</span>'
+    + "<h3>"+esc(title)+"</h3>"
+    + "<p>"+intro+"</p>"
+    + sendOptionsHtml(subject, body, copyLabel)
+    + '<div class="close-row"><button class="btn ghost" type="button" data-close-send>關閉寄送選項</button></div>';
+  box.classList.add("show");
+  attachSendCopy(box, subject, body, copyLabel);
+  box.querySelector("[data-close-send]").addEventListener("click", function(){
+    box.classList.remove("show"); box.innerHTML = "";
+  });
+  box.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
 document.getElementById("recruitForm").addEventListener("submit", function(ev){
   ev.preventDefault();
   var v = function(id){ return document.getElementById(id).value.trim(); };
@@ -1206,72 +1309,16 @@ document.getElementById("recruitForm").addEventListener("submit", function(ev){
   );
   var mailBody = mailLines.join("\n");
   var subject = "【AI 讀書會講師報名】"+v("rName")+"／"+v("rUnit")+"／"+v("rSession");
-  var recipient = "tsgh.dmc@gmail.com";
-  /* 三種寄送方式都由使用者親自點選觸發，不自動開啟郵件程式：
-     自動觸發 mailto 在未設定預設郵件程式的電腦／瀏覽器上會無聲失敗，
-     使用者誤以為已寄出。Gmail 連結不依賴本機郵件程式，作為主要方式。 */
-  var gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1"
-    + "&to=" + encodeURIComponent(recipient)
-    + "&su=" + encodeURIComponent(subject)
-    + "&body=" + encodeURIComponent(mailBody);
-  var mailto = "mailto:" + recipient
-    + "?subject=" + encodeURIComponent(subject)
-    + "&body=" + encodeURIComponent(mailBody);
-  /* 複製內容含收件人與主旨，方便貼到任何郵件服務自行寄送 */
-  var copyText = "收件人：" + recipient + "\n主旨：" + subject + "\n\n" + mailBody;
 
   var result = document.getElementById("recruitResult");
   result.innerHTML = '<span class="status-pill">尚未寄出</span>'
     + "<h3>請選擇寄送方式，完成講師報名</h3>"
-    + '<ol class="send-steps">'
-    + "<li>點選下方任一種寄送方式（建議優先使用 Gmail，不需設定本機郵件程式）。</li>"
-    + "<li>確認收件人、主旨與報名內容已預先填好。</li>"
-    + "<li>在 Gmail 或郵件程式中<strong>按下寄送</strong>，中心才會收到您的報名。</li>"
-    + "</ol>"
-    + '<p class="recipient">收件信箱：' + esc(recipient) + "</p>"
-    + '<div class="actions">'
-    + '<a class="btn coral" data-gmail-send href="'+esc(gmailUrl)+'" target="_blank" rel="noopener noreferrer">用 Gmail 寄送</a>'
-    + '<a class="btn ghost" data-mail-send href="'+esc(mailto)+'">用郵件程式寄送</a>'
-    + '<button class="btn ghost" type="button" data-copy-recruit>複製報名內容</button>'
-    + "</div>"
-    + '<p class="send-status" data-copy-status aria-live="polite"></p>'
-    + "<p>若點選「用郵件程式寄送」沒有任何反應，代表這台裝置尚未設定預設郵件程式，"
-    + "請改按「用 Gmail 寄送」，或按「複製報名內容」後自行寄至 " + esc(recipient) + "。"
-    + "您填寫的資料仍保留在上方表單，不會被清空；如需修改，改完再按一次「下一步：選擇寄送方式」即可更新寄送內容。</p>"
+    + sendOptionsHtml(subject, mailBody, "複製報名內容")
+    + "<p>您填寫的資料仍保留在上方表單，不會被清空；如需修改，改完再按一次「下一步：選擇寄送方式」即可更新寄送內容。</p>"
     + '<p class="summary-label">報名摘要（不含 LINE ID）</p>'
     + "<pre>"+esc(lines.join("\n"))+"</pre>";
   result.classList.add("show");
-  result.querySelector("[data-copy-recruit]").addEventListener("click", function(){
-    var btn = this;
-    var status = result.querySelector("[data-copy-status]");
-    function copied(){
-      btn.textContent = "已複製";
-      status.textContent = "已複製完整報名內容（含收件人與主旨）。請開啟您的郵件，貼上後寄至 " + recipient + "。";
-      setTimeout(function(){ btn.textContent = "複製報名內容"; }, 2400);
-    }
-    function copyFailed(){
-      status.textContent = "複製失敗，請改按「用 Gmail 寄送」或「用郵件程式寄送」；"
-        + "或自行寄信至 " + recipient + "，並將上方報名摘要內容貼入信件。";
-    }
-    function fallbackCopy(){
-      var ta = document.createElement("textarea");
-      ta.value = copyText;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-      document.body.removeChild(ta);
-      if (ok) copied(); else copyFailed();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(copyText).then(copied, fallbackCopy);
-    } else {
-      fallbackCopy();
-    }
-  });
+  attachSendCopy(result, subject, mailBody, "複製報名內容");
   result.scrollIntoView({behavior:"smooth", block:"nearest"});
 });
 
@@ -1448,8 +1495,8 @@ function postEditFormHtml(p){
     + '<select id="'+fid+'urgency" name="urgency">'+urgOptions+'</select></div>'
     + '</div>'
     + '<p class="note">此處只修改平台公開顯示內容，完整詳細內容仍不顯示於平台；'
-    + '如公開摘要有變更且需同步更新詳細內容，請再寄信至 <strong>tsgh.dmc@gmail.com</strong>。</p>'
-    + '<div class="actions"><button class="btn primary" type="submit">儲存變更</button>'
+    + '儲存後頁面會提供寄送選項，請將更新內容寄至 <strong>tsgh.dmc@gmail.com</strong>，並在郵件中按下寄送，中心才會收到更新。</p>'
+    + '<div class="actions"><button class="btn primary" type="submit">儲存變更並準備寄送更新</button>'
     + '<button class="btn ghost" type="button" data-item-action="cancel-edit" data-kind="post" data-id="'+esc(p.id)+'">取消</button></div>'
     + '</form>';
 }
@@ -1464,7 +1511,8 @@ function replyEditFormHtml(p, r){
     + '<span class="hint">請勿填手機或私人電話。</span></div>'
     + '<div class="field full"><label for="'+fid+'text">留言內容 <span class="req">*</span></label>'
     + '<textarea id="'+fid+'text" name="text" class="short" required>'+esc(r.text)+'</textarea></div>'
-    + '</div><div class="actions"><button class="btn primary" type="submit">儲存變更</button>'
+    + '</div><p class="note">儲存後頁面會提供寄送選項，請將更新後的留言寄至 <strong>tsgh.dmc@gmail.com</strong>，並在郵件中按下寄送，中心才會收到更新。</p>'
+    + '<div class="actions"><button class="btn primary" type="submit">儲存變更並準備寄送更新</button>'
     + '<button class="btn ghost" type="button" data-item-action="cancel-edit" data-kind="reply"'
     + ' data-id="'+esc(r.id)+'" data-post="'+esc(p.id)+'">取消</button></div></form>';
 }
@@ -1486,7 +1534,9 @@ function replyFormHtml(postId){
     + '<span class="hint">方便中心聯繫確認；請勿填手機或私人電話。</span></div>'
     + '<div class="field full"><label>留言內容 <span class="req">*</span>'
     + '<textarea name="text" class="short" required placeholder="請留言…"></textarea></label></div>'
-    + '</div><div><button class="btn primary" type="submit">送出留言（示意）</button></div></form></details>';
+    + '</div><p class="note">送出後留言會先加到本頁示意列表（未儲存），頁面並會提供寄送選項；'
+    + '須在 Gmail／郵件程式按下寄送至 <strong>tsgh.dmc@gmail.com</strong>，中心才會收到。</p>'
+    + '<div><button class="btn primary" type="submit">送出留言並選擇寄送方式</button></div></form></details>';
 }
 function renderPosts(){
   var list = posts.filter(function(p){
@@ -1623,10 +1673,22 @@ document.getElementById("postList").addEventListener("submit", function(ev){
     editingPostId = null;
     if (forumCat !== "全部" && forumCat !== p.cat) forumCat = "全部";
     renderPosts();
-    showForumNotice("已儲存變更，該則需求已標示「已編輯」。公開內容的修改不會同步已寄出的詳細內容；"
-      + "如需同步更新詳細內容，請再寄信至 tsgh.dmc@gmail.com。");
-    var card = document.querySelector('[data-post-id="'+p.id+'"]');
-    if (card) card.scrollIntoView({behavior:"smooth", block:"nearest"});
+    showForumNotice("已儲存變更至本頁示意列表，該則需求已標示「已編輯」；更新內容尚未寄出，請用下方寄送選項寄至中心信箱。");
+    showForumSendBox("請選擇寄送方式，將更新內容寄至中心信箱",
+      "本頁公開內容已更新，但<strong>尚未寄出</strong>，也不會自動同步已寄出的詳細內容。"
+      + "請擇一方式將更新後完整公開欄位寄至中心信箱，並在郵件中按下寄送。",
+      "【AI 平台內容更新】" + p.cat + "：" + p.title,
+      ["數位醫療中心您好，以下為平台需求的更新內容：", "",
+       "更新類型：需求公開內容",
+       "需求分類：" + p.cat,
+       "需求標題：" + p.title,
+       "公開摘要：" + p.summary,
+       "姓名／單位：" + p.name + "／" + p.unit,
+       "聯繫分機：" + (p.ext || "未填"),
+       "希望時間：" + (p.when ? p.when.replace(/^希望時間：/, "") : "—"),
+       "急迫程度：" + p.urgency, "",
+       "（完整詳細內容不顯示於平台；如詳細內容亦有變更，請於信件中一併說明。）"].join("\n"),
+      "複製更新內容");
     return;
   }
   if (editReplyForm){
@@ -1641,16 +1703,40 @@ document.getElementById("postList").addEventListener("submit", function(ev){
     r.edited = true;
     editingReplyKey = null;
     renderPosts();
-    showForumNotice("已儲存變更，該則留言已標示「已編輯」。");
+    showForumNotice("已儲存變更至本頁示意列表，該則留言已標示「已編輯」；更新內容尚未寄出，請用下方寄送選項寄至中心信箱。");
+    showForumSendBox("請選擇寄送方式，將更新後的留言寄至中心信箱",
+      "本頁留言已更新，但<strong>尚未寄出</strong>。請擇一方式將更新後留言寄至中心信箱，並在郵件中按下寄送。",
+      "【AI 平台內容更新】留言：" + post2.title,
+      ["數位醫療中心您好，以下為平台留言的更新內容：", "",
+       "更新類型：討論留言",
+       "原需求分類：" + post2.cat,
+       "原需求標題：" + post2.title,
+       "留言者：" + r.who,
+       "聯繫分機：" + (r.ext || "未填"), "",
+       "更新後留言內容：", r.text].join("\n"),
+      "複製更新內容");
     return;
   }
   var post = posts.filter(function(x){ return x.id === form.getAttribute("data-reply-form"); })[0];
   if (!post) return;
   var fd3 = new FormData(form);
+  var replyWho = String(fd3.get("who")||"").trim();
+  var replyExt = String(fd3.get("ext")||"").trim();
+  var replyText = String(fd3.get("text")||"").trim();
   post.replies.push({id:"r"+(++replySeq), demo:false, hidden:false, deleted:false, edited:false,
-    who:String(fd3.get("who")||"").trim(), ext:String(fd3.get("ext")||"").trim(),
-    text:String(fd3.get("text")||"").trim()});
+    who:replyWho, ext:replyExt, text:replyText});
   renderPosts();
+  showForumNotice("留言已新增至本頁示意列表（未儲存）；留言尚未寄出，請用下方寄送選項寄至中心信箱。");
+  showForumSendBox("請選擇寄送方式，將留言寄至中心信箱",
+    "留言已顯示於本頁示意列表，但<strong>尚未寄出</strong>。請擇一方式將留言寄至中心信箱，並在 Gmail／郵件程式中按下寄送，中心才會收到。",
+    "【AI 平台討論留言】" + post.cat + "：" + post.title,
+    ["數位醫療中心您好，以下為平台討論區留言：", "",
+     "原需求分類：" + post.cat,
+     "原需求標題：" + post.title,
+     "留言者：" + replyWho,
+     "聯繫分機：" + (replyExt || "未填"), "",
+     "留言內容：", replyText].join("\n"),
+    "複製留言內容");
 });
 var pCat = document.getElementById("pCat");
 pCat.addEventListener("change", function(){
@@ -1658,18 +1744,31 @@ pCat.addEventListener("change", function(){
   document.getElementById("pCatOtherWrap").hidden = !other;
   document.getElementById("pCatOther").required = other;
 });
+var submittedPostId = null; /* 同一次填寫重送時更新同一則公開摘要，不重複新增 */
 document.getElementById("postForm").addEventListener("submit", function(ev){
   ev.preventDefault();
   var v = function(id){ return document.getElementById(id).value.trim(); };
   var cat = pCat.value === "__other" ? (v("pCatOther") || "其他需求") : pCat.value;
   var title = v("pTitle"), summary = v("pSummary"), detail = v("pDetail");
   var who = v("pUnit") + " · " + v("pName"), ext = v("pExt");
-  /* 列表只新增公開摘要，詳細內容絕不放入 posts */
-  posts.unshift({id:"p"+(++postSeq), cat:cat, demo:false, hidden:false, deleted:false, edited:false,
-    title:title, summary:summary, name:v("pName"), unit:v("pUnit"), who:who, ext:ext,
-    when:v("pWhen") ? "希望時間："+v("pWhen") : "", urgency:v("pUrgency"), replies:[]});
+  /* 列表只新增／更新公開摘要，詳細內容絕不放入 posts */
+  var existing = submittedPostId
+    ? posts.filter(function(x){ return x.id === submittedPostId && !x.deleted; })[0] : null;
+  if (existing){
+    existing.cat = cat; existing.title = title; existing.summary = summary;
+    existing.name = v("pName"); existing.unit = v("pUnit"); existing.who = who;
+    existing.ext = ext;
+    existing.when = v("pWhen") ? "希望時間："+v("pWhen") : "";
+    existing.urgency = v("pUrgency"); existing.edited = true;
+  } else {
+    submittedPostId = "p"+(++postSeq);
+    posts.unshift({id:submittedPostId, cat:cat, demo:false, hidden:false, deleted:false, edited:false,
+      title:title, summary:summary, name:v("pName"), unit:v("pUnit"), who:who, ext:ext,
+      when:v("pWhen") ? "希望時間："+v("pWhen") : "", urgency:v("pUrgency"), replies:[]});
+  }
   forumCat = "全部"; renderPosts();
 
+  var subject = "【AI 平台提需求】" + cat + "：" + title;
   var mailBody = [
     "數位醫療中心您好，以下為平台「提需求」完整詳細內容：", "",
     "需求分類：" + cat,
@@ -1681,26 +1780,16 @@ document.getElementById("postForm").addEventListener("submit", function(ev){
     "公開摘要（已顯示於平台列表）：", summary, "",
     "完整詳細內容（不顯示於平台）：", detail
   ].join("\n");
-  var mailto = "mailto:tsgh.dmc@gmail.com"
-    + "?subject=" + encodeURIComponent("【AI 平台提需求】" + cat + "：" + title)
-    + "&body=" + encodeURIComponent(mailBody);
 
   var result = document.getElementById("postResult");
-  result.innerHTML = '<span class="status-pill">公開摘要已新增至上方列表（示意，未儲存）</span>'
-    + "<h3>還差一步：寄送詳細內容至中心信箱</h3>"
-    + "<p>完整詳細內容<strong>未顯示於平台</strong>，也尚未寄出。請點下方按鈕開啟您的郵件程式"
-    + "（已預填收件人 tsgh.dmc@gmail.com、主旨與完整內容），確認後<strong>按下寄送</strong>，中心才會收到。"
-    + "若郵件程式未設定，可先複製詳細內容，再自行寄至 tsgh.dmc@gmail.com。</p>"
-    + '<div class="actions"><a class="btn coral" href="'+esc(mailto)+'">寄送詳細內容至中心信箱</a>'
-    + '<button class="btn ghost" type="button" data-copy-detail>複製詳細內容</button></div>';
+  result.innerHTML = '<span class="status-pill">公開摘要已新增至上方列表（示意，未儲存）· 詳細內容尚未寄出</span>'
+    + "<h3>還差一步：請選擇寄送方式，將詳細內容寄至中心信箱</h3>"
+    + "<p>完整詳細內容<strong>未顯示於平台</strong>，也尚未寄出。請擇一方式寄送，並在 Gmail／郵件程式中按下寄送，中心才會收到。</p>"
+    + sendOptionsHtml(subject, mailBody, "複製完整內容")
+    + "<p>您填寫的資料仍保留在上方表單，不會被清空；寄送失敗或需修改時，改完再按一次"
+    + "「新增公開摘要並選擇寄送方式」，公開摘要與寄送內容都會更新，不會重複新增一則。</p>";
   result.classList.add("show");
-  result.querySelector("[data-copy-detail]").addEventListener("click", function(){
-    var btn = this;
-    if (navigator.clipboard) navigator.clipboard.writeText(mailBody).then(function(){
-      btn.textContent = "已複製"; setTimeout(function(){btn.textContent="複製詳細內容";},1600);
-    });
-  });
-  this.reset(); document.getElementById("pCatOtherWrap").hidden = true;
+  attachSendCopy(result, subject, mailBody, "複製完整內容");
   result.scrollIntoView({behavior:"smooth", block:"nearest"});
 });
 renderPosts();
