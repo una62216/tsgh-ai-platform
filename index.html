@@ -215,6 +215,14 @@ section{margin:0 0 72px;scroll-margin-top:84px}
 #recruit .note{color:#AEB4C6}
 #recruit .result{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45);color:#fff}
 #recruit .btn.ghost{background:transparent;border-color:#fff;color:#fff}
+#recruitResult .send-steps{margin:0 0 14px;padding-left:1.4em;line-height:1.75}
+#recruitResult .send-steps li{margin:2px 0}
+#recruitResult .recipient{margin:0 0 14px;font-weight:900;overflow-wrap:anywhere}
+#recruitResult .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+#recruitResult .actions .btn{flex:1 1 190px;text-align:center}
+#recruitResult .send-status{margin:0 0 14px;font-weight:700}
+#recruitResult .send-status:empty{display:none}
+#recruitResult .summary-label{margin:0 0 6px;font-weight:900}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .field{display:grid;gap:6px}
 .field[hidden]{display:none}
@@ -619,7 +627,8 @@ main.home-main{padding-top:44px}
     <div class="rule"></div>
     <form class="form-card" id="recruitForm">
       <p class="callout">可自訂高級期刊文章，經本中心審核後即可分享；可先挑選希望場次，文章或場次亦可先列候補。
-        送出後將開啟您的郵件程式，報名內容寄至中心信箱 <strong>tsgh.dmc@gmail.com</strong>，請在郵件程式中按下寄送，中心才會收到。</p>
+        填寫完成後按下下方按鈕，頁面會產生三種寄送方式（Gmail、郵件程式、複製內容），請擇一將報名內容寄至中心信箱
+        <strong>tsgh.dmc@gmail.com</strong>，並在郵件中按下寄送，中心才會收到。</p>
       <p id="recruitPreselect" aria-live="polite" hidden></p>
       <div class="grid2">
         <div class="field"><label for="rName">姓名 <span class="req">*</span></label>
@@ -656,9 +665,10 @@ main.home-main{padding-top:44px}
         <div class="field full"><label for="rNote">備註</label>
           <textarea id="rNote" placeholder="其他想讓中心知道的事項，例如文章候補說明、可配合的其他日期"></textarea></div>
       </div>
-      <p class="note">送出後會開啟您的郵件程式並預填收件人 tsgh.dmc@gmail.com、主旨與完整報名內容，請確認後按下寄送，中心才會收到；
-        本頁顯示的「待本中心審核」摘要不含 LINE ID，LINE ID 只會出現在寄給中心的信件內容中，不會對外公開。</p>
-      <button class="btn coral" type="submit">送出講師意願並寄送至中心信箱</button>
+      <p class="note">按下按鈕只會產生寄送選項，不會自動寄出，也不會清空您填寫的資料。請再點選「用 Gmail 寄送」、
+        「用郵件程式寄送」或「複製報名內容」其中一種方式完成寄送；收件人、主旨與完整內容都會預先填好。
+        本頁顯示的報名摘要不含 LINE ID，LINE ID 只會出現在寄給中心的信件／複製內容中，不會對外公開。</p>
+      <button class="btn coral" type="submit">下一步：選擇寄送方式</button>
       <div class="result" id="recruitResult" aria-live="polite"></div>
     </form>
   </section>
@@ -1056,29 +1066,73 @@ document.getElementById("recruitForm").addEventListener("submit", function(ev){
   );
   var mailBody = mailLines.join("\n");
   var subject = "【AI 讀書會講師報名】"+v("rName")+"／"+v("rUnit")+"／"+v("rSession");
-  var mailto = "mailto:tsgh.dmc@gmail.com"
+  var recipient = "tsgh.dmc@gmail.com";
+  /* 三種寄送方式都由使用者親自點選觸發，不自動開啟郵件程式：
+     自動觸發 mailto 在未設定預設郵件程式的電腦／瀏覽器上會無聲失敗，
+     使用者誤以為已寄出。Gmail 連結不依賴本機郵件程式，作為主要方式。 */
+  var gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1"
+    + "&to=" + encodeURIComponent(recipient)
+    + "&su=" + encodeURIComponent(subject)
+    + "&body=" + encodeURIComponent(mailBody);
+  var mailto = "mailto:" + recipient
     + "?subject=" + encodeURIComponent(subject)
     + "&body=" + encodeURIComponent(mailBody);
+  /* 複製內容含收件人與主旨，方便貼到任何郵件服務自行寄送 */
+  var copyText = "收件人：" + recipient + "\n主旨：" + subject + "\n\n" + mailBody;
 
   var result = document.getElementById("recruitResult");
-  result.innerHTML = '<span class="status-pill">待本中心審核</span>'
-    + "<h3>還差一步：寄送報名內容至中心信箱</h3>"
-    + "<p>報名內容<strong>尚未寄出</strong>。送出後會開啟您的郵件程式（已預填收件人 tsgh.dmc@gmail.com、主旨與完整內容），"
-    + "請確認後<strong>按下寄送</strong>，中心才會收到。若郵件程式未開啟，可點下方按鈕重試，"
-    + "或先複製報名內容，再自行寄至 tsgh.dmc@gmail.com。下方摘要不含 LINE ID。</p>"
-    + "<pre>"+esc(lines.join("\n"))+"</pre>"
-    + '<div class="actions"><a class="btn coral" data-mail-send href="'+esc(mailto)+'">開啟郵件寄送</a>'
-    + '<button class="btn ghost" type="button" data-copy-recruit>複製報名內容</button></div>';
+  result.innerHTML = '<span class="status-pill">尚未寄出</span>'
+    + "<h3>請選擇寄送方式，完成講師報名</h3>"
+    + '<ol class="send-steps">'
+    + "<li>點選下方任一種寄送方式（建議優先使用 Gmail，不需設定本機郵件程式）。</li>"
+    + "<li>確認收件人、主旨與報名內容已預先填好。</li>"
+    + "<li>在 Gmail 或郵件程式中<strong>按下寄送</strong>，中心才會收到您的報名。</li>"
+    + "</ol>"
+    + '<p class="recipient">收件信箱：' + esc(recipient) + "</p>"
+    + '<div class="actions">'
+    + '<a class="btn coral" data-gmail-send href="'+esc(gmailUrl)+'" target="_blank" rel="noopener noreferrer">用 Gmail 寄送</a>'
+    + '<a class="btn ghost" data-mail-send href="'+esc(mailto)+'">用郵件程式寄送</a>'
+    + '<button class="btn ghost" type="button" data-copy-recruit>複製報名內容</button>'
+    + "</div>"
+    + '<p class="send-status" data-copy-status aria-live="polite"></p>'
+    + "<p>若點選「用郵件程式寄送」沒有任何反應，代表這台裝置尚未設定預設郵件程式，"
+    + "請改按「用 Gmail 寄送」，或按「複製報名內容」後自行寄至 " + esc(recipient) + "。"
+    + "您填寫的資料仍保留在上方表單，不會被清空；如需修改，改完再按一次「下一步：選擇寄送方式」即可更新寄送內容。</p>"
+    + '<p class="summary-label">報名摘要（不含 LINE ID）</p>'
+    + "<pre>"+esc(lines.join("\n"))+"</pre>";
   result.classList.add("show");
   result.querySelector("[data-copy-recruit]").addEventListener("click", function(){
     var btn = this;
-    if (navigator.clipboard) navigator.clipboard.writeText(mailBody).then(function(){
-      btn.textContent = "已複製"; setTimeout(function(){btn.textContent="複製報名內容";},1600);
-    });
+    var status = result.querySelector("[data-copy-status]");
+    function copied(){
+      btn.textContent = "已複製";
+      status.textContent = "已複製完整報名內容（含收件人與主旨）。請開啟您的郵件，貼上後寄至 " + recipient + "。";
+      setTimeout(function(){ btn.textContent = "複製報名內容"; }, 2400);
+    }
+    function copyFailed(){
+      status.textContent = "複製失敗，請改按「用 Gmail 寄送」或「用郵件程式寄送」；"
+        + "或自行寄信至 " + recipient + "，並將上方報名摘要內容貼入信件。";
+    }
+    function fallbackCopy(){
+      var ta = document.createElement("textarea");
+      ta.value = copyText;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) copied(); else copyFailed();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyText).then(copied, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
   });
   result.scrollIntoView({behavior:"smooth", block:"nearest"});
-  /* 開啟填寫者的郵件程式；上方備援按鈕保留，供未成功開啟時重試 */
-  result.querySelector("[data-mail-send]").click();
 });
 
 /* ---------- 歷年文章庫（試算表 113–116 年） ---------- */
