@@ -379,6 +379,9 @@ main.home-main{padding-top:44px}
 .video-frame{margin:0;min-width:0}
 .video-frame video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;
   border-radius:20px;border:1px solid var(--line);background:#171C2B;box-shadow:var(--shadow)}
+.video-credit{margin:10px 2px 0;color:var(--muted);font-size:.82rem;line-height:1.6}
+.video-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.video-credit a:hover{color:var(--indigo-deep)}
 @media (max-width:860px){
   .video-feature{grid-template-columns:1fr;gap:20px}
   .video-copy .btn{margin-bottom:14px}
@@ -504,14 +507,15 @@ main.home-main{padding-top:44px}
         <div class="rule"></div>
         <p>115 年 AI 讀書會感謝 26 位講師帶領大家一起探討 AI 醫療新知。AI 讀書會持續熱情招募講師，歡迎各臨床科部的 AI 種子加入導讀行列，一起學習成長。</p>
         <a class="btn coral" href="#lecturer">前往講師徵招</a>
-        <p class="video-summary">影片摘要（30 秒）：年度感謝海報與 26 位講師肖像輪播，邀請院內同仁擔任 AI 讀書會導讀講師；可自訂高級期刊文章，經本中心審核後分享，也可先挑場次列候補。</p>
+        <p class="video-summary">影片摘要（18 秒）：年度感謝海報與 26 位講師肖像以淡入淡出輪播，邀請院內同仁擔任 AI 讀書會導讀講師；可自訂高級期刊文章，經本中心審核後分享，也可先挑場次列候補。</p>
       </div>
       <figure class="video-frame">
-        <video id="recruitVideo" src="assets/lecturer-recruitment-30s-v2.mp4"
-               poster="assets/lecturer-recruitment-poster-v2.jpg"
+        <video id="recruitVideo" src="assets/lecturer-recruitment-18s-v3.mp4"
+               poster="assets/lecturer-recruitment-poster-v3.jpg"
                width="1280" height="720"
                autoplay muted loop playsinline controls preload="metadata"
-               aria-label="講師招募影片：感謝 115 年 AI 讀書會講師們，邀請你一起學習成長（30 秒）"></video>
+               aria-label="講師招募影片：感謝 115 年 AI 讀書會講師們，邀請你一起學習成長（18 秒）"></video>
+        <figcaption class="video-credit">音樂：<a href="https://pixabay.com/music/upbeat-feel-good-upbeat-motivational-pop-312622/" target="_blank" rel="noopener noreferrer">Music by Music_for_Creators from Pixabay</a>（Pixabay Content License）</figcaption>
       </figure>
     </div>
   </section>
